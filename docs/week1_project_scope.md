@@ -1,7 +1,7 @@
 
 # TicketIQ: Comparative Machine-Learning Models for Support Ticket Classification
 
-**Status:** Revised Initial Project Proposal — Dataset and Target-Label Suitability Require Validation
+**Status:** Revised initial project proposal. The dataset has since been audited and retained with limitations; see [`dataset_validity_report.md`](dataset_validity_report.md)
 
 ## 1. Project Name and Domain
 

@@ -166,7 +166,7 @@ def make_manifests(raw, prepared, counts, checks, data):
         "generated_at_utc": generated,
         "project": "TicketIQ",
         "generator": "python -m ticketiq.prepare",
-        "storage": "The raw source CSV is in Git. The prepared CSV is generated locally and is not.",
+        "storage": "Neither the raw source CSV nor the prepared CSV is tracked in Git. Both are kept locally.",
         "source": source,
         "output": output,
         "processing": [

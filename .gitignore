@@ -1,6 +1,5 @@
-# Generated tables stay local. Only the public Kaggle source file is tracked.
+# All ticket tables stay local, including the raw Kaggle source (it has name and email columns).
 data/**/*.csv
-!data/raw/customer_support_tickets.csv
 
 # Fitted models contain vocabulary taken from ticket text.
 models/
@@ -13,4 +12,5 @@ kaggle.json
 __pycache__/
 *.pyc
 .venv/
+.venv-week5/
 .ipynb_checkpoints/

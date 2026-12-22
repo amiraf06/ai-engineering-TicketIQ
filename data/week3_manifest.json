@@ -1,9 +1,9 @@
 {
   "pipeline_version": "week3-v2",
-  "generated_at_utc": "2026-12-22T16:16:13+00:00",
+  "generated_at_utc": "2026-12-22T19:34:34+00:00",
   "project": "TicketIQ",
   "generator": "python -m ticketiq.prepare",
-  "storage": "The raw source CSV is in Git. The prepared CSV is generated locally and is not.",
+  "storage": "Neither the raw source CSV nor the prepared CSV is tracked in Git. Both are kept locally.",
   "source": {
     "path": "data/raw/customer_support_tickets.csv",
     "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea",

@@ -1,0 +1,6 @@
+torch==2.8.0
+transformers==4.57.6
+sentencepiece==0.2.2
+protobuf==6.33.6
+nbconvert==7.17.2
+ipykernel==6.31.0

@@ -1,0 +1,63 @@
+{
+  "protocol_version": "1.0",
+  "frozen_at": "2026-12-23T03:35:50+08:00",
+  "frozen_before_any_model_run_on_these_items": true,
+  "authorship": "Tickets, labels and definitions were drafted by an AI assistant (Claude). They were not independently reviewed.",
+  "disclosure": "Held-out results for candidates A and B from an earlier draft (accuracy 0.1964 and 0.1885, majority 0.2054) were already known when these thresholds were set.",
+  "specification": {
+    "path": "evaluation/week5_private_eval.json",
+    "sha256": "8e6eec68f316fc6d53c2a88314e2becd170a7ca2c26bdf7bddf9b96dab3748fa",
+    "items": 10
+  },
+  "category_definitions": {
+    "Billing inquiry": "The customer wants a charge, invoice, price or payment explained or corrected, without asking for money back or for the service to end.",
+    "Cancellation request": "The customer wants to end or stop a subscription, plan, service or order.",
+    "Product inquiry": "The customer wants information about a product or service, such as features, compatibility or availability. Nothing is reported as broken.",
+    "Refund request": "The customer wants money that was already paid to be returned.",
+    "Technical issue": "The customer reports that a product or service does not work as expected and wants it fixed."
+  },
+  "tie_rule": "If a ticket fits more than one category, label the action the customer asks for now, not the background or the words mentioned.",
+  "thresholds": {
+    "H4_synthetic_correct_min": 7,
+    "H5_p90_latency_seconds_max": 1.0,
+    "H6_held_out": "Accuracy above the majority-class baseline on the same held-out records, with a one-sided exact binomial test p < 0.05."
+  },
+  "latency_boundary": "One ticket per call, wall clock, from raw text to label. Excludes training, model loading and one warm-up call. H5 is judged on the held-out records because ten items are too few for a stable p90; the ten-item p90 is also reported.",
+  "device": "CPU for every candidate",
+  "candidates": {
+    "A": {
+      "model_id": "TF-IDF + MultinomialNB",
+      "version": "scikit-learn 1.6.1",
+      "settings": "scikit-learn defaults"
+    },
+    "B": {
+      "model_id": "TF-IDF + LinearSVC",
+      "version": "scikit-learn 1.6.1",
+      "settings": "scikit-learn defaults, random_state=42"
+    },
+    "C": {
+      "model_id": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c",
+      "version": "bddf8c5411c34ac3565e16e04384fd68b2618dda",
+      "settings": {
+        "task": "zero-shot-classification",
+        "hypothesis_template": "This text is about {}",
+        "candidate_labels": [
+          "billing inquiry",
+          "cancellation request",
+          "product inquiry",
+          "refund request",
+          "technical issue"
+        ],
+        "multi_label": false,
+        "dtype": "float32",
+        "batch_size": 1
+      },
+      "note": "Template taken from the model card. One wording only; no alternatives will be tried."
+    }
+  },
+  "held_out": {
+    "split": "Existing StratifiedGroupKFold split in src/ticketiq/modelling.py, seed 42",
+    "rule": "Use all 1,655 records if the smoke-test time predicts at most 60 minutes for C. Otherwise use one stratified sample of 200 records, seed 42, for A, B and C."
+  },
+  "smoke_test_input": "One sentence that is not among the ten items and not from the dataset."
+}

@@ -24,7 +24,7 @@ Approach B prevents identical normalised inputs carrying contradictory labels an
 Reload the prepared CSV and verify schema, row count, missingness, all five labels, exact duplicates, conflicting normalised inputs, non-empty output and file size. The B4 manifest records source/output paths and SHA-256 hashes, processing method, source metadata, comparison counts and limitations. Reopen the manifest and recompute both hashes. The original notebook ran these checks. In the maintained pipeline, `python -m ticketiq.prepare --check` rebuilds the table and compares it with the saved file and its recorded hash, which also confirms the row count.
 
 ## Privacy and storage
-Exclude `Customer Name` and `Customer Email`; redact detected emails and phone-like patterns of 8 to 15 digits. Some of these may be order or serial numbers, which is an accepted loss. Pattern checks cannot guarantee anonymisation. The raw CSV stays in Git because it is already public on Kaggle; the prepared CSV is generated locally and is not in Git. Colab `/content` is temporary; persist outputs in an access-controlled location.
+Exclude `Customer Name` and `Customer Email`; redact detected emails and phone-like patterns of 8 to 15 digits. Some of these may be order or serial numbers, which is an accepted loss. Pattern checks cannot guarantee anonymisation. Neither the raw CSV nor the prepared CSV is tracked in Git (raw CSV decision changed on 23 December 2026; older commits still contain it until the history is cleaned). Colab `/content` is temporary; persist outputs in an access-controlled location.
 
 ## Limitations and required decision
 1. General customer support, not verified ITSM incident data.

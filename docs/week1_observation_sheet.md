@@ -1,5 +1,7 @@
 # Week 1 AI System Observation Sheet
 
+> The screenshots cited as Figures 1 to 3 (`evidence/` folder) are not included in this repository.
+
 ## A1 - Interact with YouTube System
 
 ### 1. What is recommended on your home page right now? Can you explain why?

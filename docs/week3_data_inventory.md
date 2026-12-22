@@ -46,9 +46,9 @@ Inputs: `Ticket Subject`, `Ticket Description`. Target: `Ticket Type`. All other
 - Initial pattern scan: 80 email patterns in descriptions; 102 phone-like patterns flagged. Pattern counts are not counts of confirmed individuals or phone numbers.
 
 ## Storage and privacy
-Raw source: `data/raw/customer_support_tickets.csv`, kept in Git because it is already public on Kaggle. Prepared output: `data/processed/prepared_table.csv`. Manifest: `data/week3_manifest.json`. The prepared table is generated locally and is not in Git. Prepared data is not guaranteed fully anonymised.
+Raw source: `data/raw/customer_support_tickets.csv`, kept locally and not tracked in Git since 23 December 2026. Older commits still contain it until the history is cleaned. Prepared output: `data/processed/prepared_table.csv`. Manifest: `data/week3_manifest.json`. The prepared table is generated locally and is not in Git. Prepared data is not guaranteed fully anonymised.
 
-Version 1 of this inventory marked the two subsets "keep private". That was replaced by the later decision to keep the raw file public. The notebook shows only their subjects, labels and text lengths, not full descriptions.
+Version 1 of this inventory marked the two subsets "keep private". A later decision to keep the raw file public was reversed on 23 December 2026. The notebook shows only their subjects, labels and text lengths, not full descriptions.
 
 ## Suitability limitation
 The source is general customer support, not verified ITSM incident data. Only one of five categories is `Technical issue`, and the labels show no detectable association with the ticket subject.

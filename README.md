@@ -3,7 +3,7 @@
 
 **Project Domain:** IT Support / IT Service Management (ITSM)  
 **Project Type:** AI Engineering Prototype  
-**Status:** Weeks 2 to 4 complete. The dataset is audited, prepared and retained with documented limitations
+**Status:** Weeks 2 to 5 complete. Model selection decision: **HOLD** (no model accepted yet)
 
 ## 1. Project Overview
 
@@ -45,12 +45,31 @@ The proposed models are available through scikit-learn. They can be trained loca
 
 The final model choice remains subject to experimental results.
 
+### Topic 5 model selection: HOLD
+
+No candidate passed every mandatory check, so no model is accepted. A local zero-shot model, DeBERTa, was added as candidate C. It leads on the ten synthetic tickets, but no candidate beat the majority-class baseline of 20.5% on held-out data.
+
+| Candidate | Synthetic tickets (need 7/10) | Held-out accuracy (1,655) | p90 latency (limit 1 s) | Result |
+|---|---:|---:|---:|---|
+| A: TF-IDF + MultinomialNB | 1/10 | 19.6% | 0.9 ms | Fail |
+| B: TF-IDF + LinearSVC | 1/10 | 18.9% | 0.9 ms | Fail |
+| C: `deberta-v3-base-zeroshot-v2.0-c` | 8/10 | 19.9% | 829 ms | Fail (held-out check) |
+
+- **Decision record:** [Markdown](docs/week5_model_selection_decision_record.md) and [PDF](docs/week5_model_selection_decision_record.pdf)
+- **Evidence:** [ten tickets](evaluation/week5_private_eval.json), [protocol](evaluation/week5_protocol.json), [results](evaluation/week5_evaluation_results.csv), [summary](evaluation/week5_summary.json) and [notebook](notebooks/week5_model_selection.ipynb)
+
+**Unresolved actions:**
+
+1. Remove the raw CSV, `ticketiq_dataset.csv` and student matric numbers from the public Git history. This was rehearsed on a clone only.
+2. Get independent labels for a sample of tickets, then rerun all candidates.
+3. Get an independent review of the ten synthetic tickets. They were drafted by an AI assistant and reviewed by the project owner after the run, not independently reviewed.
+
 ## Preparing the Data
 
 Tested with Python 3.9.1 on Windows.
 
 1. Install the dependencies: `pip install -r requirements.txt`
-2. The source file, `data/raw/customer_support_tickets.csv`, is included. It is an unmodified copy of the public [Kaggle dataset](https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset).
+2. Download `customer_support_tickets.csv` (Version 1) from the public [Kaggle dataset](https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset) and save it unmodified in `data/raw/`. It is not tracked in Git. The preparation step checks its SHA-256.
 3. Make the package visible. PowerShell: `$env:PYTHONPATH = "src"`. Bash: `export PYTHONPATH=src`
 
 | Task | Command |
@@ -58,6 +77,8 @@ Tested with Python 3.9.1 on Windows.
 | Prepare the data | `python -m ticketiq.prepare` |
 | Verify data and hashes | `python -m ticketiq.prepare --check` |
 | Run the tests | `python -m unittest discover tests` |
+| Train and compare A and B | `python -m ticketiq.evaluate` |
+| Run the Topic 5 evaluation (about 20 minutes on a CPU) | `pip install -r requirements-week5.txt`, then `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/week5_model_selection.ipynb` |
 
 ## 5. Proposed V1 Workflow
 
@@ -131,7 +152,7 @@ Ticket subject and initial description are the model inputs. `Ticket Type` is th
 
 Customer names, emails and all other unused columns are excluded from the model input. Emails and phone-like numbers in the text are redacted, although this does not guarantee anonymisation.
 
-The raw file is kept in this repository because it is already public on Kaggle, where it is shown as CC0. It still contains the source's customer name and email columns. The prepared table is generated locally and is not in Git.
+Neither the raw file nor the prepared table is tracked in Git. The raw file contains customer name and email columns, so it was removed from tracking on 23 December 2026. **Unresolved:** older commits still contain it until the Git history is cleaned.
 
 ## 9. Responsible AI and Data Integrity
 
@@ -158,8 +179,8 @@ The raw file is kept in this repository because it is already public on Kaggle, 
 | W2 | Finalise objectives, requirements, evaluation criteria, and conceptual architecture. | Updated Week 2 specifications. | Completed |
 | W3 | Download and inspect the candidate dataset; verify fields and reuse conditions. | Dataset audit notes, manifest, and preparation workflow. | Completed |
 | W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Completed; dataset retained with documented limitations |
-| W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment. | Planned |
-| W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | Planned |
+| W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment and model selection record. | Completed; decision HOLD |
+| W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | First experiment completed in W5 |
 | W7 | Conduct initial evaluation and review the proposal based on feedback. | Initial model results and proposal updates. | Planned |
 | W8 | Semester break; organise code, notes, and backlog. | Updated task list if needed. | Semester break |
 | W9 | Tune permitted model settings using training/validation data and finalise evaluation setup. | Finalised experiment configuration. | Planned |
