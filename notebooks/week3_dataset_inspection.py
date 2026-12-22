@@ -3,8 +3,10 @@ import pandas as pd
 from pathlib import Path
 
 # Dataset location
-FILE_PATH = Path("data/raw/customer_support_tickets.csv")
-RANDOM_SEED = 42
+FILE_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data" / "raw" / "customer_support_tickets.csv"
+)
 
 if not FILE_PATH.exists():
     raise FileNotFoundError(f"Dataset not found: {FILE_PATH}")

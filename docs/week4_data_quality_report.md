@@ -112,3 +112,84 @@ Duplicates/conflicts are summarised in Sections 2–3. Two coverage checks:
 **Verification method:** `hashlib.sha256()` over each file; `pandas.DataFrame.duplicated()` on the 3 selected columns; a `groupby` on normalised (lower-cased, whitespace-collapsed) Subject+Description to count label-conflicting groups; `str.contains()` with the project's own email/placeholder regex patterns from `notebooks/week3_pipeline.ipynb`; `git log --all` to confirm the repository's single-commit history.
 
 **Report status:** Week 4 individual audit, prepared for repository commit and e-learning submission.
+
+---
+
+## Addendum: corrections and new evidence (23 December 2026)
+
+The report above is unchanged, as the record of the 18 November audit. This addendum takes precedence where they differ.
+
+### Corrections
+
+| Topic | Correction |
+|---|---|
+| Uniqueness (Section 2) | Approach B **removes** 24 duplicates and leaves 0. It does not leave 24 |
+| N.V. markings (Sections 1, 3 and 4) | The Approach B table can be checked. Its recorded hash (`45c80b20…`) was rebuilt from the raw CSV, and so was the Part C hash (`0b812b7c…`). The method is in [`week3_pipeline_decisions.md`](week3_pipeline_decisions.md), Section 8 |
+| Class balance after preparation (Section 4) | It is known, and was already in the notebook output: Billing 1,601, Cancellation 1,640, Product 1,601, Refund 1,703, Technical 1,695 (19.4–20.7% each) |
+| Domain coverage (Section 4) | The 79.4% figure describes labels, not ticket content. Among tickets **not** labelled `Technical issue`, 3,312 of 6,722 (49.3%) have an IT-style subject; among those that are, 852 of 1,747 do (48.8%). The labels therefore cannot measure IT coverage. The IT-style grouping is the auditor's own: account access, data loss, display issue, hardware issue, installation support, network problem, peripheral compatibility and software bug |
+| Email exposure (V2) | The `Customer Email` column uses only `example.*` domains, but raw descriptions contain 80 email patterns, some at public domains such as `gmail.com`. Whether they belong to real people is not verified |
+| Requirement traced by V2 | RAI1 covers model inputs and public output examples, not every repository file. V2 is an additional repository privacy check. RAI1 itself is met: no name or email column is a model input |
+| Rights (Section 6) | Rechecked. Kaggle's dataset metadata lists "CC0: Public Domain", Version 1, last updated 2 June 2023. This is the uploader's declaration |
+| Git history (Section 6, Appendix) | The repository has 99 commits, not one, and `2a55aea` is not among them. The amend-and-force-push steps would not remove the data |
+| Raw file | It was restored to the repository after this report and **stays there by the owner's decision**, because the same file is already public on Kaggle. The purge in Section 6 will not be done. The file still contains the source's `Customer Name` and `Customer Email` columns, so the V2 finding stands as an accepted limitation |
+| Artefact mismatch (V1) | Resolved. One pipeline now produces the 8,240-row table, and its hash matches both manifests |
+
+### New finding 1: labels do not match the ticket content
+
+The original Accuracy check covered placeholders and email domains but not whether the labels fit the tickets. Week 3 had recorded that all 16 subjects occur with all five labels. This check follows that up.
+
+| Subject | Tickets | Billing | Cancellation | Product | Refund | Technical |
+|---|---:|---:|---:|---:|---:|---:|
+| Refund request | 576 | 100 | 126 | 122 | **119** | 109 |
+| Cancellation request | 487 | 82 | **103** | 85 | 109 | 108 |
+
+*Raw file, 8,469 rows. Bold marks the label that matches the subject.*
+
+- Only 20.7% of "Refund request" tickets and 21.1% of "Cancellation request" tickets carry the matching label, close to the 20% expected from an even spread.
+- Across all 16 subjects, a chi-squared test finds no association with the label: 39.57 with 60 degrees of freedom, p = 0.98. The prepared table gives 41.0, p = 0.97.
+- Tickets with identical descriptions share a label only 21.5% of the time, against 20.0% expected by chance.
+
+A high p-value does not prove that no relationship exists. Together, though, these results give no evidence that the labels reflect ticket content in a useful way. How far a model can predict them is a question for the modelling stage. **The Accuracy dimension is therefore revised from Review to Fail for label validity.** The full analysis is in [`dataset_validity_report.md`](dataset_validity_report.md).
+
+### New finding 2: timestamps are inconsistent
+
+Section 4 names anomalies in its title but reports none. The timestamp columns were checked on the raw file:
+
+| Check | Result |
+|---|---|
+| Tickets with both `First Response Time` and `Time to Resolution` | 2,769 (every `Closed` ticket) |
+| Resolution earlier than first response | **1,365 (49.3%)** |
+| Range of response and resolution times | 31 May to 2 June 2023 |
+| Range of `Date of Purchase` | 1 January 2020 to 30 December 2021 |
+
+A ticket should not normally be resolved before its first response, so these columns are not a reliable record of ticket handling. The order is close to an even split, which would be expected if the two times were set independently.
+
+The values also do not fit their definitions. Kaggle describes the columns as "the time taken" to provide the first response and to resolve the ticket, which are durations, but the file holds dates and times.
+
+**What this does not prove:** the source does not say how the records were made. Generated data is one plausible explanation; errors in export or processing are others. With the unfilled placeholders, the evidence is *consistent with* generated or altered records, but the origin remains **N.V.** The `example.*` addresses are not counted as evidence, because Kaggle says that domain was used intentionally for privacy.
+
+**Impact:** none on the model inputs, because RAI2 already excludes these columns. They should not be used to analyse response or resolution times. The dates also support the Timeliness warning.
+
+### Decision on placeholders (Section 5 control)
+
+The report proposed removing or neutralising placeholders before TF-IDF. **This was not adopted**, for two reasons:
+
+1. `{product_purchased}` occurs in all 8,469 descriptions, so its presence cannot separate one class from another.
+2. The Week 3 decision was to preserve placeholders. Removing them would change the prepared text without evidence of a benefit, and make it harder to trace to the source. Any effect on a model should be tested at the modelling stage.
+
+**Remaining risk:** real tickets would not contain these placeholders, so the training text differs from real input. The other proposed control, reporting `Technical issue` separately, is already required by RAI3 and will be applied when the models are evaluated.
+
+### Status of the Section 7 mitigations
+
+| Mitigation | Status on 23 December 2026 |
+|---|---|
+| 1. Reconcile the artefacts | Closed. The prepared table and manifests match, and the outdated `ticketiq_dataset.csv` is removed. The raw CSV is retained by the owner's decision, so its removal was not carried out |
+| 2. Resolve the dataset question | Closed. The owner chose option (c): keep the source and accept the limitation |
+
+**Plan required by option (c):** before anyone claims help-desk performance, the models must be tested on genuine tickets with independently checked labels. That is future work, outside this project's scope.
+
+**Effect on the quality gate:** the decision remains **GO WITH CONDITIONS**. The Accuracy rating of Fail applies to label validity. It limits what the results can show, but does not stop the experiment from being run and reported: the prepared table is complete, free of exact duplicates and reproducible. With the original mitigations closed, these conditions now apply:
+
+1. The data may be used only for the documented model experiment, with the label finding reported alongside the results.
+2. It must not be used to claim successful ticket classification without held-out evidence that a model beats the majority-class baseline.
+3. No model trained on this data may be deployed on the basis of this experiment. The test on genuine tickets described above must come first.

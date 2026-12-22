@@ -1,32 +1,23 @@
 {
-  "pipeline_version": "week3-v1",
-  "generated_at_utc": "2026-11-14T07:55:21.872763+00:00",
+  "pipeline_version": "week3-v2",
+  "generated_at_utc": "2026-12-22T16:16:13+00:00",
   "data_type": "tabular",
-  "configuration": {
-    "selected_columns": [
-      "Ticket Subject",
-      "Ticket Description",
-      "Ticket Type"
-    ],
-    "trim_text": true,
-    "redact_emails": true,
-    "exclude_conflicting_groups": true,
-    "remove_exact_duplicates": true
-  },
-  "processing_method": "selected_columns=Ticket Subject, Ticket Description, Ticket Type; trim_outer_whitespace=True; redact_detected_emails=True; exclude_conflicting_groups=85; remove_exact_duplicates=24",
   "sources": [
     {
-      "path": "/content/week3_project/data/raw/customer_support_tickets.csv",
+      "path": "data/raw/customer_support_tickets.csv",
       "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea"
     }
   ],
   "outputs": [
-    "/content/week3_project/data/pipeline_v1/tabular/prepared_table.csv"
+    {
+      "path": "data/processed/prepared_table.csv",
+      "sha256": "fabf31c4c20f9cb8d522eda0f326b1d084f329d78798e19be13d630c8b68261a"
+    }
   ],
   "source_output_mapping": [
     {
-      "source": "/content/week3_project/data/raw/customer_support_tickets.csv",
-      "output": "/content/week3_project/data/pipeline_v1/tabular/prepared_table.csv"
+      "source": "data/raw/customer_support_tickets.csv",
+      "output": "data/processed/prepared_table.csv"
     }
   ],
   "inspection": {
@@ -72,14 +63,13 @@
     "exact_duplicates": 0
   },
   "validation": {
-    "output_count": 1,
-    "output_sha256": [
-      "0b812b7c3d4cd126b66f06c703c30bafa06eedbca13b7ee3ce59c3a1d8b278ba"
-    ],
-    "output_bytes": [
-      2717658
-    ]
+    "non_empty": true,
+    "schema": true,
+    "no_missing": true,
+    "all_expected_labels": true,
+    "no_exact_duplicates": true,
+    "no_conflicting_inputs": true,
+    "no_detected_emails": true
   },
-  "source_version": "Not verified",
-  "access_rights": "Not verified — check before sharing"
+  "lineage_manifest": "data/week3_manifest.json"
 }

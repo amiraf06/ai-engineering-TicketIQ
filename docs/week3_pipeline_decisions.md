@@ -1,6 +1,6 @@
 # TicketIQ: Week 3 Pipeline Decisions, Stage Contracts and Traceability
 
-**Version:** 1.0  
+**Version:** 1.2 (revised 23 December 2026)  
 **Status:** Week 3 V1 Data Pipeline Decisions
 
 ---
@@ -18,9 +18,9 @@ The selected pipeline supports the following Week 2 objectives and requirements:
 | O3 | Compare both models using standard evaluation metrics. | Establishes a consistent prepared dataset before model splitting and evaluation. |
 | FR1 | Accept ticket subject and initial description as text input. | Selects `Ticket Subject` and `Ticket Description`. |
 | FR2 | Preprocess selected ticket text and transform it into numerical features using the agreed method. | Performs initial text cleaning and preparation. TF-IDF feature extraction is outside this Week 3 pipeline. |
-| RAI1 | Exclude unnecessary personal identifiers from model inputs and public examples. | Excludes unrelated columns and redacts detected email addresses. |
+| RAI1 | Exclude unnecessary personal identifiers from model inputs and public examples. | Excludes unrelated columns and redacts detected email addresses and phone-like patterns. |
 | RAI2 | Use only information available at initial ticket submission. | Uses ticket subject, description and category label; excludes post-submission information. |
-| RAI4 | Check exact and near-duplicate records before splitting. | Removes exact duplicate modelling rows and excludes conflicting normalized input groups before later splitting. |
+| RAI4 | Check exact and near-duplicate records before splitting. | Removes exact duplicate modelling rows and excludes conflicting normalized input groups before later splitting. Near-duplicates must be kept together when the data is split later. |
 
 The pipeline prepares data but does not train either classifier. Model training, TF-IDF fitting, train/test splitting and model evaluation remain subsequent activities.
 
@@ -51,7 +51,7 @@ Three columns were selected for the modelling dataset:
 
 The selected fields represent the ticket information and category label required for the intended classification task.
 
-**Dataset suitability limitation:** The selected dataset is a general customer-support dataset. It has not been verified as an authentic IT service-management (ITSM) help-desk dataset. Its suitability for TicketIQ's intended IT-support context therefore requires further evaluation.
+**Dataset suitability limitation:** The selected dataset is a general customer-support dataset. It has not been verified as an authentic IT service-management (ITSM) help-desk dataset. Its suitability for TicketIQ's intended IT-support context was evaluated later, and the dataset is retained as an accepted limitation (decision of 23 December 2026). See [`dataset_validity_report.md`](dataset_validity_report.md).
 
 ## 3. Part B Preparation Comparison and Evidence
 
@@ -64,14 +64,15 @@ Two preparation approaches were evaluated during Part B.
 | Conflicting input groups excluded | Not applied | 85 |
 | Records excluded due to conflicting groups | Not applied | 205 |
 | Exact duplicate modelling rows removed | Not applied | 24 |
-| Final modelling columns | Not established as the selected clean output | 3 |
+| Exact duplicate modelling rows remaining | 42 | 0 |
+| Final modelling columns | 3 | 3 |
 
 Approach B was selected because it applies additional data-integrity checks before the dataset is used for machine-learning experiments.
 
 The selected approach:
 
 - Trims leading and trailing whitespace.
-- Redacts detected email addresses.
+- Redacts detected email addresses and phone-like patterns. The current pipeline redacts only patterns of 8 to 15 digits; the original Part B run redacted every match (Section 8).
 - Identifies conflicting category labels associated with normalized ticket inputs.
 - Excludes conflicting input groups.
 - Removes exact duplicate modelling rows.
@@ -104,6 +105,7 @@ The selected tabular preparation configuration is:
 | Selected columns | `Ticket Subject`, `Ticket Description`, `Ticket Type` |
 | Text cleaning | Trim leading and trailing whitespace |
 | Email handling | Redact detected email addresses |
+| Phone handling | Redact phone-like patterns of 8 to 15 digits |
 | Conflict handling | Exclude conflicting normalized input groups |
 | Duplicate handling | Remove exact duplicate modelling rows |
 | Expected prepared rows | 8,240 |
@@ -118,10 +120,11 @@ The following limitations are accepted for the V1 pipeline:
 
 1. **Dataset domain limitation:** The dataset represents general customer support rather than a verified ITSM environment.
 2. **Label reliability:** The supplied `Ticket Type` labels are treated as available target labels but are not independently confirmed as ground truth.
-3. **Residual privacy risk:** Detected email addresses are redacted, but phone-like patterns were flagged rather than redacted. Other residual personal information may remain.
+3. **Residual privacy risk:** Detected email addresses and phone-like patterns are redacted. Other personal information may remain.
 4. **Conflict exclusion:** Excluding conflicting normalized input groups improves consistency but reduces the available training records.
 5. **No semantic feature extraction:** TF-IDF and other numerical feature extraction are reserved for the later modelling pipeline.
-6. **No production deployment:** This is an academic V1 data pipeline and does not establish production-level reliability or operational readiness.
+6. **Remaining description-level conflicts:** 49 identical descriptions (217 rows) still carry more than one label, because their subjects differ. Conflicts are checked on subject and description together, which is the full model input. These rows are kept, and the later split must keep identical descriptions on one side.
+7. **No production deployment:** This is an academic V1 data pipeline and does not establish production-level reliability or operational readiness.
 
 These limitations will be considered during subsequent dataset suitability, data-quality and Responsible AI assessments.
 
@@ -132,7 +135,7 @@ These limitations will be considered during subsequent dataset suitability, data
 The pipeline follows an ETL-style workflow:
 
 - **Extract:** Read the selected CSV source from the raw data directory.
-- **Transform:** Inspect the dataset, select modelling columns, clean text, redact detected emails, exclude conflicting groups and remove exact duplicate modelling rows.
+- **Transform:** Inspect the dataset, select modelling columns, clean text, redact detected emails and phone-like patterns, exclude conflicting groups and remove exact duplicate modelling rows.
 - **Load:** Save the prepared output as a CSV file in the pipeline output directory.
 
 ETL is selected because the V1 workflow prepares and validates the dataset before storing the resulting modelling artefact.
@@ -156,41 +159,26 @@ Streaming is not selected because the current V1 scope does not include a live t
 
 ## 8. Output Storage and Provenance
 
-The pipeline uses the following output locations:
+One command, `python -m ticketiq.prepare`, produces one prepared table and two manifests that describe it:
 
-**Part B prepared dataset:**
+| File | Content | In Git |
+|---|---|---|
+| `data/processed/prepared_table.csv` | Prepared dataset | No |
+| `data/week3_manifest.json` | Lineage: source and output hashes, processing steps, counts and validation | Yes |
+| `data/pipeline_v1/tabular/pipeline_manifest.json` | Execution record: source-to-output mapping and source inspection | Yes |
 
-`data/processed/prepared_table.csv`
+**Earlier outputs.** The original Week 3 work produced two versions of the prepared table. Both have 8,240 rows and the same exclusions, but they redact text differently:
 
-**Part B lineage manifest:**
+| Original output | Redaction | Encoding | Bytes | SHA-256 |
+|---|---|---|---:|---|
+| Part B, `data/processed/prepared_table.csv` | Emails as `[REDACTED_EMAIL]`; every phone-pattern match, whatever its length | UTF-8 with BOM | 2,717,969 | `45c80b20f6f492e7893576f55934d512bb102b1ae7b197b8ba593dc59289880e` |
+| Part C, `data/pipeline_v1/tabular/prepared_table.csv` | Emails only, as `[EMAIL_REDACTED]` | UTF-8 | 2,717,658 | `0b812b7c3d4cd126b66f06c703c30bafa06eedbca13b7ee3ce59c3a1d8b278ba` |
 
-`data/week3_manifest.json`
+Neither CSV was committed, but both hashes were reproduced from the raw source on 23 December 2026 using these settings, so both records are genuine. Their original manifests remain in Git history at commit `b2f01aa`. Both outputs are replaced by the single table above, which redacts emails and phone-like patterns of 8 to 15 digits.
 
-**Part C V1 pipeline output:**
+`python -m ticketiq.prepare --check` rebuilds the table in memory and stops with an error if the source, table or manifest disagree. This shows the output is repeatable in the same environment. It does not establish data quality.
 
-`data/pipeline_v1/tabular/prepared_table.csv`
-
-**Part C pipeline execution manifest:**
-
-`data/pipeline_v1/tabular/pipeline_manifest.json`
-
-The pipeline manifest records execution metadata, including:
-
-- Pipeline version.
-- Execution timestamp.
-- Data type and configuration.
-- Processing method.
-- Source file path and SHA-256 fingerprint.
-- Prepared output path and SHA-256 fingerprint.
-- Source-to-output mapping.
-- Inspection results.
-- Output validation information.
-
-The repeatability smoke check re-executes the selected pipeline and compares source fingerprints, output fingerprints and source-to-output mappings.
-
-A successful repeatability check provides evidence that the pipeline produced matching outputs under the current execution environment. It does not establish complete cross-environment reproducibility or comprehensive data quality.
-
-**Provenance and access caveat:** The source dataset's Kaggle page displayed CC0 1.0 Universal as its access-rights information. This should be rechecked before redistribution. Prepared data may also contain residual personal information, so only authorised and non-sensitive artefacts should be committed to the public repository.
+**Provenance and access caveat:** The source dataset's Kaggle page displayed CC0 1.0 Universal as its access-rights information. This was rechecked on 23 December 2026: Kaggle's dataset metadata lists "CC0: Public Domain", Version 1, last updated 2 June 2023. The licence is the uploader's declaration. Prepared data may also contain residual personal information, so only authorised and non-sensitive artefacts should be committed to the public repository.
 
 ## 9. Pipeline Stage Contracts and Failure Responses
 
@@ -199,26 +187,25 @@ A successful repeatability check provides evidence that the pipeline produced ma
 | Ingest | The selected CSV source exists, is readable and is available at the configured path. | Stop execution if the source is missing, unreadable or invalid. Verify the file path and source integrity before rerunning. |
 | Inspect | The source can be loaded and its structure, columns, dimensions, missing values and exact duplicates can be inspected. | Stop or flag the source if it is empty, unreadable or has an unexpected structure. Investigate the source before preparation. |
 | Prepare / Transform | The selected columns and cleaning operations produce the expected prepared dataset. | Stop execution if transformation fails or the output does not match the selected preparation configuration. |
-| Validate Output | The output exists, is non-empty, has the expected schema and row count, and passes the configured integrity checks. | Stop execution when an assertion fails, the output is missing or empty, or validation results differ from expectations. Do not force a failed validation to pass. |
+| Validate Output | The output exists, is non-empty, has the expected schema, and passes the configured integrity checks. `--check` also confirms the row count, because the rebuilt table must match the saved file and its recorded hash. | Stop execution when an assertion fails, the output is missing or empty, or validation results differ from expectations. Do not force a failed validation to pass. |
 | Record Lineage | The selected source is linked to its exact prepared output with relevant fingerprints and execution metadata. | Report or stop when source-output mappings, fingerprints or required metadata are missing or inconsistent. |
 
 ## 10. V1 Pipeline Completion Evidence
 
-The selected tabular pipeline was executed using the shared pipeline utilities in Cell 7 and the selected CSV pathway in Cell 8B.
+Run on 23 December 2026:
 
-The required repeatability verification in Cell 9 completed successfully.
+- The source SHA-256 matched the value recorded in Week 3.
+- The pipeline produced 8,240 rows: 205 conflicting records and 24 exact duplicates were removed.
+- The rebuilt output was byte-identical to the saved table.
 
-The recorded verification confirmed:
+Version 1.0 cited notebook cells 7, 8B and 9 as evidence. Those cells are not in the committed notebook, so they cannot be inspected. The Part C output they describe is supported by its reproduced hash (Section 8).
 
-- Source fingerprints matched between executions.
-- Prepared output fingerprints matched between executions.
-- Source-to-output mappings matched between executions.
-- The selected tabular pipeline passed its repeatability smoke check.
-
-This provides execution evidence for the TicketIQ V1 data pipeline.
-
-It does not prove that the dataset is fully representative of real ITSM tickets, that all labels are correct, or that the prepared data is free from every possible privacy risk.
+This evidence does not prove that the dataset is fully representative of real ITSM tickets, that all labels are correct, or that the prepared data is free from every possible privacy risk.
 
 ---
 
-**Document status:** Week 3 C3 decision record prepared for repository review and submission.
+## 11. Pipeline Diagram
+
+![TicketIQ data pipeline](week3_pipeline_diagram.png)
+
+The earlier diagram wrongly fed held-out test data into LinearSVC and gave 42 as the number of duplicates removed. In this version both models are fitted on training data only, and the count is 24. The bottom row shows the design for the later modelling stage, not Week 3 results.

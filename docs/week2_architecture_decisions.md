@@ -1,7 +1,7 @@
 
 # TicketIQ: V1 Architecture Specification, Decisions, and Traceability
 
-**Version:** 2.0  
+**Version:** 2.1 (revised 23 December 2026)  
 **Status:** Revised Week 2 Conceptual V1 Architecture
 
 ---
@@ -33,7 +33,7 @@ The solution is not to add unrelated capabilities such as historical-ticket retr
 - Inspect the dataset before selecting the final target category.
 - Use only fields available when the ticket is initially submitted.
 - Exclude resolution text, closing notes, and other post-submission fields from model inputs.
-- Check and remove exact or near-duplicate records before splitting the dataset.
+- Check for exact and near-duplicate records before splitting. Remove exact duplicates, and keep each near-duplicate group on one side of the split.
 - Create a training set and held-out test set using stratified sampling where class counts permit.
 - Fit text preprocessing and TF-IDF vocabulary on training data only.
 - Keep the held-out test set separate from model fitting and hyperparameter tuning.
@@ -50,6 +50,7 @@ The solution is not to add unrelated capabilities such as historical-ticket retr
 | O1, FR3 | Train a baseline classifier using selected ticket text and predefined category labels. | O1 Baseline Model: TF-IDF + Multinomial Naive Bayes |
 | O2, FR4 | Train an advanced classifier using the same input fields and target categories. | O2 Advanced Model: TF-IDF + LinearSVC |
 | O3, FR5, NFR1, NFR2, RAI3 | Evaluate both models on the same held-out test set and compare overall and per-class performance. | O3 Evaluation and Model Comparison |
+| FR6, RAI5 | Return one predefined category for valid non-empty ticket text, reject blank input, and present the result as a suggestion without acting on the ticket. | Ticket Input and Prediction Output / Human Review |
 | NFR3, NFR4, NFR5, RAI5 | Support repeatable local execution, record prediction performance, avoid paid AI APIs, and present predictions for human review. | Prototype Interface, Experiment Configuration, and Result Logging |
 
 ---
@@ -68,7 +69,8 @@ The architecture uses two parallel model-training paths after a shared data-prep
 6. **O1 Baseline Model:** Uses TF-IDF features with Multinomial Naive Bayes to establish baseline classification performance.
 7. **O2 Advanced Model:** Uses TF-IDF features with LinearSVC to provide a second classification approach for the same task.
 8. **O3 Evaluation and Comparison:** Evaluates both models on the same held-out test records using accuracy, precision, recall, macro-F1, and confusion matrices.
-9. **Prediction Output / Human Review:** Displays the predicted category and makes clear that the result is a model suggestion rather than a guaranteed decision.
+9. **Prediction Output / Human Review:** Displays the predicted category and makes clear that the result is a model suggestion rather than a guaranteed decision. Together with Ticket Input, it forms the Prototype Interface.
+10. **Experiment Configuration and Result Logging:** Holds the shared paths, labels and random seed, and records metrics, latency and the software environment.
 
 ### 2. Conceptual Architecture Diagram
 
@@ -98,6 +100,12 @@ flowchart TD
     O --> P
     P --> Q[Model Recommendation and Human Review]
 ```
+
+The same architecture as a presentation image:
+
+![TicketIQ conceptual architecture](week2_architecture_v1.png)
+
+**Correction, 23 December 2026:** the earlier image had a line joining Held-out Test Data to the LinearSVC training path. It was a drawing error and has been removed. Test data is used only for predictions and evaluation, as the Mermaid diagram already showed.
 
 ### 3. Runtime Prediction Flow
 
@@ -132,6 +140,7 @@ The training/evaluation architecture contains both models. The demonstration int
 | O1 | FR1, FR2, FR3, RAI1, RAI2, RAI4 | Baseline classification report: accuracy, precision, recall, macro-F1, confusion matrix. | Ticket Input, Preprocessing Pipeline, O1 Baseline Model. | Prepared dataset, training notebook/script, baseline classification report. |
 | O2 | FR1, FR2, FR4, RAI1, RAI2, RAI4 | Advanced classification report using the same metrics and test records as O1. | Ticket Input, Preprocessing Pipeline, O2 Advanced Model. | Advanced-model training notebook/script and classification report. |
 | O3 | FR5, NFR1, NFR2, RAI3 | Side-by-side metric comparison and per-class error analysis. | O3 Evaluation and Model Comparison. | Comparative results table, confusion matrices, and error analysis. |
+| O1, O2 | FR6, RAI5 | One predefined category returned for valid text; blank input rejected; human-review notice shown. | Ticket Input, Prediction Output / Human Review. | Prototype demonstration and automated test records for valid and blank input. |
 | O1, O2, O3 | NFR3, NFR4, NFR5, RAI5 | Repeatability, prediction latency, external API cost, and human-review wording. | Experiment Configuration, Prototype Interface, Result Logging. | Re-run evidence, latency record, dependency list, and prototype demonstration. |
 
 ### 3. Final V1 Architecture Review Checklist
@@ -145,7 +154,7 @@ The training/evaluation architecture contains both models. The demonstration int
 - **Has unnecessary complexity been avoided?**  
   Yes. Historical retrieval, resolution recommendation, chatbot functionality, and deep-learning fine-tuning are excluded from V1.
 - **Is the dataset confirmed?**  
-  Not yet. The candidate dataset and target label must pass the data audit before implementation is finalised.
+  Yes, with limitations (updated 23 December 2026). The Kaggle dataset and `Ticket Type` target are retained, although the audit found no detectable association between the labels and the ticket subjects. See [`dataset_validity_report.md`](dataset_validity_report.md).
 
 ---
 
@@ -164,4 +173,3 @@ Therefore, TicketIQ will use TF-IDF with Multinomial Naive Bayes as the baseline
 The trade-off is that these classical models may not capture deeper semantic relationships as effectively as some modern neural approaches. However, they are practical to implement, can run locally, and allow the project to focus on a controlled experiment.
 
 The advanced model is not assumed to be better; its suitability will be determined from the held-out evaluation results.
-```

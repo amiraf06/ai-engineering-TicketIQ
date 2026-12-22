@@ -1,0 +1,5 @@
+# Store and check out text with LF so recorded SHA-256 hashes match on every OS.
+* text=auto eol=lf
+# Never convert data files.
+*.csv -text
+*.png binary

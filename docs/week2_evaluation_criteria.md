@@ -1,7 +1,7 @@
 
 # TicketIQ: Evaluation Criteria Specification
 
-**Version:** 2.0  
+**Version:** 2.1 (Section 2 traceability completed 23 December 2026)  
 **Status:** Revised Week 2 Evaluation Plan
 
 ---
@@ -20,11 +20,13 @@ The evaluation will compare two models for one classification task. It will not 
 
 | Objective / Requirement ID | Evaluation Criterion | Model / Capability | Measurement Method | Metric | Reporting Target |
 |---|---|---|---|---|---|
-| O1 / FR3 | Baseline Classification Performance | TF-IDF + Multinomial Naive Bayes | Train the baseline model and evaluate on the held-out test set. | Accuracy, macro precision, macro recall, macro-F1, confusion matrix | Report all metrics and per-class results. |
-| O2 / FR4 | Advanced Classification Performance | TF-IDF + LinearSVC | Train the advanced model and evaluate on the same held-out test set. | Accuracy, macro precision, macro recall, macro-F1, confusion matrix | Report all metrics and per-class results. |
-| O3 / FR5 / NFR2 | Model Performance Comparison | Baseline vs Advanced | Compare both models using identical test records and category labels. | Difference in accuracy, macro precision, macro recall, macro-F1; per-class comparison | Present side-by-side results and explain differences. |
-| NFR3 / NFR4 | Reproducibility and Prediction Performance | Both models | Repeat the documented experiment and measure inference time. | Reproducibility check; median and p90 prediction latency | Record actual results and environment. |
-| RAI1 / RAI2 / RAI4 | Privacy, Leakage, and Data Integrity | Shared data pipeline | Inspect model input columns, processed samples, duplicate checks, and train/test separation. | Personal fields used; post-submission fields used; duplicate overlap | 0 unnecessary personal fields and 0 post-submission fields used as input. |
+| O1 / FR1 / FR2 / FR3 | Baseline Classification Performance | TF-IDF + Multinomial Naive Bayes | Train the baseline model and evaluate on the held-out test set. | Accuracy, macro precision, macro recall, macro-F1, confusion matrix | Report all metrics and per-class results. |
+| O2 / FR1 / FR2 / FR4 | Advanced Classification Performance | TF-IDF + LinearSVC | Train the advanced model and evaluate on the same held-out test set. | Accuracy, macro precision, macro recall, macro-F1, confusion matrix | Report all metrics and per-class results. |
+| O3 / FR5 / NFR1 / NFR2 / RAI3 | Model Performance Comparison | Baseline vs Advanced | Compare both models using identical test records and category labels. | Difference in accuracy, macro precision, macro recall, macro-F1; per-class comparison | Present side-by-side results and explain differences. |
+| NFR3 / NFR4 | Reproducibility and Prediction Performance | Both models | Repeat the documented experiment and measure inference time. | Reproducibility check; median and p90 prediction latency | Record actual results and environment. Latency target: p90 of at most 1 second per ticket, excluding program start-up and model loading. |
+| NFR5 | External AI Cost | Both models | Review dependencies and record external API usage. | External AI/API cost | US$0.00 for the core workflow. |
+| FR6 / RAI5 | Prediction Behaviour and Human Oversight | Prediction command | Submit valid and blank input, and inspect the output wording. | Category from the predefined set; blank input rejected; review notice present | All three hold; no automatic ticket action. |
+| RAI1 / RAI2 / RAI4 | Privacy, Leakage, and Data Integrity | Shared data pipeline | Inspect model input columns, processed samples, duplicate checks, and train/test separation. | Personal fields used; post-submission fields used; duplicate overlap | 0 unnecessary personal fields and 0 post-submission fields used as input; 0 known exact duplicates and 0 detected near-duplicate groups shared between train and test. |
 
 ## 3. Classification Metrics
 

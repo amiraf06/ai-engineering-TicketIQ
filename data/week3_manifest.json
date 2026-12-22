@@ -1,44 +1,63 @@
 {
-  "pipeline_version": "week3-v1",
-  "generated_at_utc": "2026-11-14T06:27:34.113055+00:00",
+  "pipeline_version": "week3-v2",
+  "generated_at_utc": "2026-12-22T16:16:13+00:00",
   "project": "TicketIQ",
-  "selected_pathway": "B - CSV/Excel",
-  "records": [
-    {
-      "source_id": "S01",
-      "source_filename": "customer_support_tickets.csv",
-      "source_relative_path": "data/raw/customer_support_tickets.csv",
-      "source_sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea",
-      "prepared_output": "data/processed/prepared_table.csv",
-      "prepared_sha256": "45c80b20f6f492e7893576f55934d512bb102b1ae7b197b8ba593dc59289880e",
-      "processing_note": "Selected subject, description and Ticket Type; trimmed outer whitespace; redacted detected emails; excluded conflicting normalised input groups; removed exact duplicate modelling rows.",
-      "source_version": "Version 1 (as displayed on Kaggle)",
-      "source_owner": "suraj520",
-      "access_rights": "CC0 1.0 Universal as displayed on Kaggle; recheck before redistribution",
-      "status": "Prepared; residual privacy and dataset-suitability review required"
+  "generator": "python -m ticketiq.prepare",
+  "storage": "The raw source CSV is in Git. The prepared CSV is generated locally and is not.",
+  "source": {
+    "path": "data/raw/customer_support_tickets.csv",
+    "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea",
+    "url": "https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset",
+    "owner": "suraj520",
+    "version": "Version 1",
+    "licence": "CC0: Public Domain, as displayed on Kaggle"
+  },
+  "output": {
+    "path": "data/processed/prepared_table.csv",
+    "sha256": "fabf31c4c20f9cb8d522eda0f326b1d084f329d78798e19be13d630c8b68261a",
+    "bytes": 2717966,
+    "rows": 8240,
+    "columns": [
+      "Ticket Subject",
+      "Ticket Description",
+      "Ticket Type"
+    ],
+    "label_counts": {
+      "Billing inquiry": 1601,
+      "Cancellation request": 1640,
+      "Product inquiry": 1601,
+      "Refund request": 1703,
+      "Technical issue": 1695
     }
+  },
+  "processing": [
+    "Select subject, description and Ticket Type.",
+    "Trim outer whitespace.",
+    "Redact detected emails; redact phone-like patterns of 8-15 digits.",
+    "Exclude normalised inputs that carry more than one label.",
+    "Remove exact duplicate rows."
   ],
-  "comparison": {
-    "approach_a_rows": 8469,
-    "approach_b_rows": 8240,
+  "counts": {
+    "source_rows": 8469,
     "conflicting_groups_excluded": 85,
     "conflicting_records_excluded": 205,
-    "exact_duplicate_rows_removed": 24
+    "exact_duplicate_rows_removed": 24,
+    "prepared_rows": 8240,
+    "emails_redacted_in_source": 80,
+    "phones_redacted_in_source": 102
   },
   "validation": {
-    "file_exists": true,
-    "file_non_empty": true,
+    "non_empty": true,
     "schema": true,
-    "row_count": true,
     "no_missing": true,
-    "all_five_labels": true,
+    "all_expected_labels": true,
     "no_exact_duplicates": true,
-    "no_conflicting_input_groups": true
+    "no_conflicting_inputs": true,
+    "no_detected_emails": true
   },
   "limitations": [
-    "General customer support source, not verified authentic ITSM incident data.",
-    "Ticket Type is supplied, not independently verified ground truth.",
-    "Excluding conflicting groups does not prove which original label is correct.",
-    "Phone-like patterns are flagged, not redacted; residual PII may remain."
+    "General customer-support data, not verified ITSM incidents.",
+    "Labels show no detectable association with the ticket subject; see docs/dataset_validity_report.md.",
+    "Pattern-based redaction does not guarantee anonymisation."
   ]
 }

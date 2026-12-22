@@ -3,7 +3,7 @@
 
 **Project Domain:** IT Support / IT Service Management (ITSM)  
 **Project Type:** AI Engineering Prototype  
-*Status:* Week 3 Dataset Inspection and Preparation
+**Status:** Weeks 2 to 4 complete. The dataset is audited, prepared and retained with documented limitations
 
 ## 1. Project Overview
 
@@ -23,7 +23,7 @@ Machine-learning text classification provides a practical approach to this probl
 
 TicketIQ will implement two models under the same experimental conditions and compare their results rather than assume that a more advanced model will always perform better.
 
-The project will use a public ticket dataset after its data quality, label suitability, and reuse conditions have been checked. It does not claim a measured reduction in operational workload because it is evaluated as an academic prototype.
+The project uses a public ticket dataset whose data quality, label suitability and reuse conditions have been audited. It does not claim a measured reduction in operational workload because it is evaluated as an academic prototype.
 
 ## 3. Project Objectives
 
@@ -43,7 +43,21 @@ Both models will use the same selected text fields, target labels, preprocessing
 
 The proposed models are available through scikit-learn. They can be trained locally and do not require a paid AI API or GPU.
 
-The final model choice remains subject to dataset inspection and experimental results.
+The final model choice remains subject to experimental results.
+
+## Preparing the Data
+
+Tested with Python 3.9.1 on Windows.
+
+1. Install the dependencies: `pip install -r requirements.txt`
+2. The source file, `data/raw/customer_support_tickets.csv`, is included. It is an unmodified copy of the public [Kaggle dataset](https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset).
+3. Make the package visible. PowerShell: `$env:PYTHONPATH = "src"`. Bash: `export PYTHONPATH=src`
+
+| Task | Command |
+|---|---|
+| Prepare the data | `python -m ticketiq.prepare` |
+| Verify data and hashes | `python -m ticketiq.prepare --check` |
+| Run the tests | `python -m unittest discover tests` |
 
 ## 5. Proposed V1 Workflow
 
@@ -101,11 +115,11 @@ No performance result is assumed in advance. O2 is called the advanced model bec
 
 https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
 
-The downloaded dataset contains 8,470 rows in total, including the header row, representing 8,469 data records.
+The source contains 8,469 records. After preparation, 8,240 remain: 205 records with conflicting labels and 24 exact duplicates were removed.
 
-The dataset will be used as the initial candidate for the TicketIQ classification experiments. However, the total number of records does not represent the final number of usable tickets. Further data inspection and preprocessing are required before model development.
+The project keeps this dataset, with two accepted limitations. It holds general customer-support tickets, not verified ITSM incidents, and its labels show no detectable association with the ticket subject. Results on this data must not be presented as evidence of real IT help-desk performance. See the [dataset validity report](docs/dataset_validity_report.md) and the [data quality report](docs/week4_data_quality_report.md).
 
-The dataset audit will examine:
+The dataset audit examined:
 - Missing values in the selected input and target columns.
 - Duplicate ticket records.
 - Text quality and consistency in ticket subject and description.
@@ -113,17 +127,17 @@ The dataset audit will examine:
 - Records that may contain irrelevant, incomplete, or unsuitable information.
 - Dataset reuse conditions and suitability for academic use.
 
-Ticket subject and initial description are the proposed model inputs. The final target category will only be confirmed after the dataset audit.
+Ticket subject and initial description are the model inputs. `Ticket Type` is the target.
 
-Personal information that is not required for classification will be excluded. Records that are unsuitable for supervised learning will be handled or removed based on documented data-cleaning decisions.
+Customer names, emails and all other unused columns are excluded from the model input. Emails and phone-like numbers in the text are redacted, although this does not guarantee anonymisation.
 
-The final number of usable records may be lower than 8,469 after data cleaning and validation.
+The raw file is kept in this repository because it is already public on Kaggle, where it is shown as CC0. It still contains the source's customer name and email columns. The prepared table is generated locally and is not in Git.
 
 ## 9. Responsible AI and Data Integrity
 
 - **Privacy:** Exclude personal identifiers such as names, email addresses, and phone numbers from model inputs and published examples.
 - **Data Leakage:** Use only fields available when the ticket is first submitted. Do not use resolution text, closing notes, or other post-resolution information as input.
-- **Duplicate Leakage:** Check and remove exact or near-duplicate records before splitting the data.
+- **Duplicate Leakage:** Remove exact duplicates before splitting, and keep near-duplicates on the same side of the split.
 - **Class Imbalance:** Report macro-F1 and per-class metrics rather than relying on accuracy alone.
 - **Human Oversight:** Treat predictions as suggestions for review, not guaranteed correct category assignments.
 - **Limitations:** Document noisy labels, ambiguous categories, missing data, and classes that cannot be evaluated reliably.
@@ -143,7 +157,7 @@ The final number of usable records may be lower than 8,469 after data cleaning a
 | W1 | Define the problem, review existing work, and identify candidate datasets. | Initial project scope and README. | Completed |
 | W2 | Finalise objectives, requirements, evaluation criteria, and conceptual architecture. | Updated Week 2 specifications. | Completed |
 | W3 | Download and inspect the candidate dataset; verify fields and reuse conditions. | Dataset audit notes, manifest, and preparation workflow. | Completed |
-| W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Planned |
+| W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Completed; dataset retained with documented limitations |
 | W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment. | Planned |
 | W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | Planned |
 | W7 | Conduct initial evaluation and review the proposal based on feedback. | Initial model results and proposal updates. | Planned |
