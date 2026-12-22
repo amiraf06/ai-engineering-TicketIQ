@@ -19,14 +19,14 @@ from ticketiq.modelling import (  # noqa: E402
     split,
 )
 
-WORDS = ["alpha", "bravo", "charlie", "delta", "echo"]
+WORDS = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"]
 
 
 def learnable_frame(per_label=40):
     """Synthetic data where one word reveals the label, as a positive control."""
     rng = np.random.default_rng(0)
     rows = [
-        [f"about {word}", " ".join([word, *rng.choice(list("abcdefghijkl") * 9, 9),
+        [" ".join([word, word, *rng.choice(list("abcdefghijkl") * 9, 9),
                                      f"token{label}{i}x"]), label]
         for word, label in zip(WORDS, cfg.LABELS)
         for i in range(per_label)
@@ -86,18 +86,18 @@ class PredictTests(unittest.TestCase):
         return {"model": model, "name": "test", "better_than_chance": better}
 
     def test_returns_known_label_with_review_notice(self):
-        result = predict.predict(self.bundle(True), "about alpha", "alpha problem")
+        result = predict.predict(self.bundle(True), "about alpha alpha problem")
         self.assertEqual(result["suggested_category"], cfg.LABELS[0])
         self.assertIn("human review", result["notice"])
         self.assertIsNone(result["warning"])
 
     def test_warns_when_model_is_no_better_than_chance(self):
-        self.assertIsNotNone(predict.predict(self.bundle(False), "a b", "c d")["warning"])
+        self.assertIsNotNone(predict.predict(self.bundle(False), "a b c d")["warning"])
 
     def test_rejects_blank_input(self):
-        for subject, description in (("", "text"), ("text", "   ")):
-            with self.subTest(subject=subject), self.assertRaises(ValueError):
-                predict.predict(self.bundle(True), subject, description)
+        for text in ("", "   "):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                predict.predict(self.bundle(True), text)
 
 
 class PublishedEvidenceTests(unittest.TestCase):
@@ -118,7 +118,7 @@ class PublishedEvidenceTests(unittest.TestCase):
         items = self.load("evaluation", "week5_private_eval.json")
         self.assertEqual(len(items), 10)
         self.assertEqual(len({i["input_reference"] for i in items}), 10)
-        self.assertGreaterEqual(len({i["category"] for i in items}), 3)
+        self.assertEqual({i["ground_truth"] for i in items}, set(cfg.LABELS))
 
 
 if __name__ == "__main__":

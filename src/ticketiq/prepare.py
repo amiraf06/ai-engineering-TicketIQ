@@ -59,24 +59,21 @@ def prepare_frame(raw):
         raise PreparationError("Blank values in required columns.")
 
     frame[cfg.TARGET] = originals[cfg.TARGET].str.strip()
-    for column in (cfg.SUBJECT, cfg.DESCRIPTION):
-        frame[column] = originals[column].map(clean_text)
+    frame[cfg.TEXT] = originals[cfg.TEXT].map(clean_text)
 
     unexpected = sorted(set(frame[cfg.TARGET]) - set(cfg.LABELS))
     if unexpected:
         raise PreparationError(f"Unexpected labels: {unexpected}")
 
-    keys = [frame[c].map(normalize).rename(c) for c in (cfg.SUBJECT, cfg.DESCRIPTION)]
-    conflicting = frame.groupby(keys)[cfg.TARGET].transform("nunique") > 1
+    key = frame[cfg.TEXT].map(normalize)
+    conflicting = frame.groupby(key)[cfg.TARGET].transform("nunique") > 1
     kept = frame[~conflicting]
     prepared = kept.drop_duplicates().reset_index(drop=True)
 
-    text = frame[cfg.SUBJECT] + "\n" + frame[cfg.DESCRIPTION]
+    text = frame[cfg.TEXT]
     counts = {
         "source_rows": len(frame),
-        "conflicting_groups_excluded": int(
-            pd.concat(keys, axis=1)[conflicting].drop_duplicates().shape[0]
-        ),
+        "conflicting_groups_excluded": int(key[conflicting].nunique()),
         "conflicting_records_excluded": int(conflicting.sum()),
         "exact_duplicate_rows_removed": len(kept) - len(prepared),
         "prepared_rows": len(prepared),
@@ -88,17 +85,15 @@ def prepare_frame(raw):
 
 def validate(prepared):
     """Raise unless every output contract holds; return the check results."""
-    keys = [prepared[c].map(normalize) for c in (cfg.SUBJECT, cfg.DESCRIPTION)]
-    text = prepared[cfg.SUBJECT] + "\n" + prepared[cfg.DESCRIPTION]
+    key = prepared[cfg.TEXT].map(normalize)
+    text = prepared[cfg.TEXT]
     checks = {
         "non_empty": len(prepared) > 0,
         "schema": prepared.columns.tolist() == cfg.COLUMNS,
         "no_missing": not prepared.isna().any().any(),
         "all_expected_labels": set(prepared[cfg.TARGET]) == set(cfg.LABELS),
         "no_exact_duplicates": not prepared.duplicated().any(),
-        "no_conflicting_inputs": bool(
-            (prepared.groupby(keys)[cfg.TARGET].nunique() <= 1).all()
-        ),
+        "no_conflicting_inputs": bool((prepared.groupby(key)[cfg.TARGET].nunique() <= 1).all()),
         "no_detected_emails": not text.str.contains(EMAIL_RE).any(),
     }
     checks = {name: bool(ok) for name, ok in checks.items()}
@@ -157,12 +152,13 @@ def make_manifests(raw, prepared, counts, checks, data):
         "path": source_path,
         "sha256": cfg.SOURCE_SHA256,
         "url": cfg.SOURCE_URL,
-        "owner": "suraj520",
-        "version": "Version 1",
-        "licence": "CC0: Public Domain, as displayed on Kaggle",
+        "owner": "adisongoh (Adison Goh)",
+        "version": "Version 1, last updated 2024-02-18",
+        "licence_checked": "2026-12-23",
+        "licence": "CC0: Public Domain, as declared by the uploader on Kaggle",
     }
     lineage = {
-        "pipeline_version": "week3-v2",
+        "pipeline_version": "week3-v3",
         "generated_at_utc": generated,
         "project": "TicketIQ",
         "generator": "python -m ticketiq.prepare",
@@ -170,7 +166,7 @@ def make_manifests(raw, prepared, counts, checks, data):
         "source": source,
         "output": output,
         "processing": [
-            "Select subject, description and Ticket Type.",
+            "Select Document (ticket text) and Topic_group (label).",
             "Trim outer whitespace.",
             "Redact detected emails; redact phone-like patterns of 8-15 digits.",
             "Exclude normalised inputs that carry more than one label.",
@@ -179,9 +175,9 @@ def make_manifests(raw, prepared, counts, checks, data):
         "counts": counts,
         "validation": checks,
         "limitations": [
-            "General customer-support data, not verified ITSM incidents.",
-            "Labels show no detectable association with the ticket subject; see "
-            "docs/dataset_validity_report.md.",
+            "The uploader does not document where the tickets came from or how they were labelled.",
+            "The source text is already preprocessed: lower case, no digits, many common words missing.",
+            "A few personal names remain in the text.",
             "Pattern-based redaction does not guarantee anonymisation.",
         ],
     }

@@ -1,28 +1,36 @@
 {
-  "protocol_version": "1.0",
-  "frozen_at": "2026-12-23T03:35:50+08:00",
+  "protocol_version": "2.0",
+  "dataset": "S02, IT Service Ticket Classification Dataset, Version 1",
+  "frozen_at": "2026-12-23T05:16:45+08:00",
   "frozen_before_any_model_run_on_these_items": true,
-  "authorship": "Tickets, labels and definitions were drafted by an AI assistant (Claude). They were not independently reviewed.",
-  "disclosure": "Held-out results for candidates A and B from an earlier draft (accuracy 0.1964 and 0.1885, majority 0.2054) were already known when these thresholds were set.",
+  "authorship": "Tickets, labels and definitions were drafted by an AI assistant (Claude). They are not yet reviewed by the project owner or independently.",
+  "definition_source": "Definitions were written from category names, frequent terms and short examples in the training split only.",
+  "disclosure": "Phase 1 dataset checks on the same held-out split were already known when this protocol was frozen: majority 0.3007, MultinomialNB 0.7333, LinearSVC 0.8477, LinearSVC with shuffled labels 0.2215. No result for candidate C on this dataset, and no result on these ten items, was known.",
   "specification": {
     "path": "evaluation/week5_private_eval.json",
-    "sha256": "8e6eec68f316fc6d53c2a88314e2becd170a7ca2c26bdf7bddf9b96dab3748fa",
+    "version": "2.0",
+    "sha256": "307e22ab076f02e5135a12eddb0f93e5b2dc30401c738a32b1fcff9cf5ad708e",
     "items": 10
   },
+  "coverage_note": "Eight categories, with a second item for HR Support and Hardware, the two largest. One or two items per category is weak evidence about any single category.",
+  "input_note": "Items are natural text. The dataset text is already preprocessed (lower case, no digits, many common words missing). Every candidate receives the same natural text for each item.",
   "category_definitions": {
-    "Billing inquiry": "The customer wants a charge, invoice, price or payment explained or corrected, without asking for money back or for the service to end.",
-    "Cancellation request": "The customer wants to end or stop a subscription, plan, service or order.",
-    "Product inquiry": "The customer wants information about a product or service, such as features, compatibility or availability. Nothing is reported as broken.",
-    "Refund request": "The customer wants money that was already paid to be returned.",
-    "Technical issue": "The customer reports that a product or service does not work as expected and wants it fixed."
+    "Access": "The user needs an account, password, login, licence or access card to be created, reset, activated or unlocked.",
+    "Administrative rights": "The user needs elevated rights on a computer, or needs software installed, upgraded or updated on it.",
+    "HR Support": "The request concerns staff records or HR processes, such as starters, leavers, leave, timecards or HR system forms.",
+    "Hardware": "The user reports a fault with, or needs, a device, peripheral, network connection or general IT service.",
+    "Internal Project": "The user asks for an internal project or project code to be created, set up or changed.",
+    "Miscellaneous": "The request fits no other category, such as changing a mailing list, a group owner or contact details.",
+    "Purchase": "The request concerns buying items, a purchase order, or receiving and allocating items that were bought.",
+    "Storage": "The request concerns file storage, such as shared folders, folder permissions, disk space or mailbox size."
   },
-  "tie_rule": "If a ticket fits more than one category, label the action the customer asks for now, not the background or the words mentioned.",
+  "tie_rule": "If a ticket fits more than one category, label the action the user asks for now, not the background or the words mentioned.",
   "thresholds": {
     "H4_synthetic_correct_min": 7,
     "H5_p90_latency_seconds_max": 1.0,
     "H6_held_out": "Accuracy above the majority-class baseline on the same held-out records, with a one-sided exact binomial test p < 0.05."
   },
-  "latency_boundary": "One ticket per call, wall clock, from raw text to label. Excludes training, model loading and one warm-up call. H5 is judged on the held-out records because ten items are too few for a stable p90; the ten-item p90 is also reported.",
+  "latency_boundary": "One ticket per call, wall clock, from raw text to label. Excludes training, model loading and warm-up. H5 is judged on the common held-out records; the ten-item p90 is also reported.",
   "device": "CPU for every candidate",
   "candidates": {
     "A": {
@@ -42,11 +50,14 @@
         "task": "zero-shot-classification",
         "hypothesis_template": "This text is about {}",
         "candidate_labels": [
-          "billing inquiry",
-          "cancellation request",
-          "product inquiry",
-          "refund request",
-          "technical issue"
+          "access",
+          "administrative rights",
+          "hr support",
+          "hardware",
+          "internal project",
+          "miscellaneous",
+          "purchase",
+          "storage"
         ],
         "multi_label": false,
         "dtype": "float32",
@@ -56,8 +67,9 @@
     }
   },
   "held_out": {
-    "split": "Existing StratifiedGroupKFold split in src/ticketiq/modelling.py, seed 42",
-    "rule": "Use all 1,655 records if the smoke-test time predicts at most 60 minutes for C. Otherwise use one stratified sample of 200 records, seed 42, for A, B and C."
+    "split": "StratifiedGroupKFold in src/ticketiq/modelling.py, seed 42, 38,647 train and 9,190 test records",
+    "rule": "If the smoke test predicts more than 60 minutes for C on all test records, A, B and C are scored on one stratified sample of 400 test records, seed 42. A and B are also reported on the full test set. H5 and H6 are judged on the records shared by all candidates."
   },
+  "selection_rule": "A model is Selected only if it passes H1 to H6. If several pass, the highest macro-F1 on the shared records wins, then the lower p90 latency.",
   "smoke_test_input": "One sentence that is not among the ten items and not from the dataset."
 }

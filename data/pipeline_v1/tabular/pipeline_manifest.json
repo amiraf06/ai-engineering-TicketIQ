@@ -1,64 +1,34 @@
 {
-  "pipeline_version": "week3-v2",
-  "generated_at_utc": "2026-12-22T19:34:34+00:00",
+  "pipeline_version": "week3-v3",
+  "generated_at_utc": "2026-12-22T21:15:24+00:00",
   "data_type": "tabular",
   "sources": [
     {
-      "path": "data/raw/customer_support_tickets.csv",
-      "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea"
+      "path": "data/raw/all_tickets_processed_improved_v3.csv",
+      "sha256": "044fdace33fa564e1e60453f2941dafc95539c99878b0d32746950394b9dd4d4"
     }
   ],
   "outputs": [
     {
       "path": "data/processed/prepared_table.csv",
-      "sha256": "fabf31c4c20f9cb8d522eda0f326b1d084f329d78798e19be13d630c8b68261a"
+      "sha256": "c027d4fbee2b486897c4b8f042dfb1d5a5a9a7b327147828469964136958d232"
     }
   ],
   "source_output_mapping": [
     {
-      "source": "data/raw/customer_support_tickets.csv",
+      "source": "data/raw/all_tickets_processed_improved_v3.csv",
       "output": "data/processed/prepared_table.csv"
     }
   ],
   "inspection": {
-    "rows": 8469,
+    "rows": 47837,
     "columns": [
-      "Ticket ID",
-      "Customer Name",
-      "Customer Email",
-      "Customer Age",
-      "Customer Gender",
-      "Product Purchased",
-      "Date of Purchase",
-      "Ticket Type",
-      "Ticket Subject",
-      "Ticket Description",
-      "Ticket Status",
-      "Resolution",
-      "Ticket Priority",
-      "Ticket Channel",
-      "First Response Time",
-      "Time to Resolution",
-      "Customer Satisfaction Rating"
+      "Document",
+      "Topic_group"
     ],
     "missing": {
-      "Ticket ID": 0,
-      "Customer Name": 0,
-      "Customer Email": 0,
-      "Customer Age": 0,
-      "Customer Gender": 0,
-      "Product Purchased": 0,
-      "Date of Purchase": 0,
-      "Ticket Type": 0,
-      "Ticket Subject": 0,
-      "Ticket Description": 0,
-      "Ticket Status": 0,
-      "Resolution": 5700,
-      "Ticket Priority": 0,
-      "Ticket Channel": 0,
-      "First Response Time": 2819,
-      "Time to Resolution": 5700,
-      "Customer Satisfaction Rating": 5700
+      "Document": 0,
+      "Topic_group": 0
     },
     "exact_duplicates": 0
   },

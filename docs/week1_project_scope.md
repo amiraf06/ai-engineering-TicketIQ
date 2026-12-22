@@ -1,7 +1,7 @@
 
 # TicketIQ: Comparative Machine-Learning Models for Support Ticket Classification
 
-**Status:** Revised initial project proposal. The dataset has since been audited and retained with limitations; see [`dataset_validity_report.md`](dataset_validity_report.md)
+**Status:** Revised initial project proposal. The dataset was changed on 23 December 2026 because the labels of the first one did not match its text; see [`dataset_validity_report.md`](dataset_validity_report.md)
 
 ## 1. Project Name and Domain
 
@@ -9,7 +9,7 @@ TicketIQ is an AI Engineering project in the IT support / IT Service Management 
 
 ## 2. Problem Statement
 
-Support teams receive tickets describing technical issues or service requests. Before a ticket can be handled or routed, support staff may need to read its subject and description and assign an appropriate category.
+Support teams receive tickets describing technical issues or service requests. Before a ticket can be handled or routed, support staff may need to read its text and assign an appropriate category.
 
 Manual categorisation can take time and may be inconsistent, particularly when ticket descriptions are unclear or category definitions overlap.
 
@@ -33,7 +33,7 @@ The project is an academic decision-support prototype. It does not claim a measu
 |---|---|---|
 | Al-Hawari & Barham (2021) [1] | Uses machine learning to classify help-desk tickets. | Supports the relevance of applying machine learning to ticket classification. |
 | Microsoft / Endava ITSM Proof-of-Concept [2] | Demonstrates text preparation and ticket-field classification. | Provides an engineering example of automated ticket classification. |
-| Customer Support Ticket Dataset – Kaggle [3] | Provides a public candidate dataset containing support-ticket fields. | May support a supervised classification experiment, subject to data-quality and label-suitability checks. |
+| IT Service Ticket Classification Dataset, Kaggle [3] | Provides 47,837 IT service tickets with one text column and one category column. | Used for the supervised classification experiment, after data-quality and label checks. |
 
 ## 5. Engineering Gap / Limitation
 
@@ -47,7 +47,7 @@ The result cannot be assumed in advance. The advanced model may perform better, 
 
 ## 6. Project Objectives
 
-- **O1 – Baseline Model:** To develop a baseline machine-learning model to classify support tickets into predefined categories using ticket subject and description.
+- **O1 – Baseline Model:** To develop a baseline machine-learning model to classify support tickets into predefined categories using the ticket text.
 - **O2 – Advanced Model:** To develop an advanced machine-learning model to classify support tickets into the same predefined categories using the same input data.
 - **O3 – Model Comparison:** To compare the performance of the baseline and advanced machine-learning models using standard classification evaluation metrics.
 
@@ -74,15 +74,15 @@ The system is intended to provide a predicted category for human review. It will
 
 ## 9. Data Sources
 
-### 9.1 Customer Support Ticket Dataset – Kaggle
+### 9.1 IT Service Ticket Classification Dataset, Kaggle (in use)
 
-https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
+https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset
 
-The uploader describes more than 8,000 tickets with fields such as subject, description, ticket type, priority, and resolution [3].
+The dataset has 47,837 tickets, one text column (`Document`) and one category column (`Topic_group`) with eight categories [3]. Kaggle lists it as CC0: Public Domain, as declared by the uploader (Version 1, checked 23 December 2026).
 
-The public description does not establish that these are authentic organisational ITSM records. The CSV must be audited for missing values, duplicates, inconsistent or noisy labels, class distribution, text quality, and licensing.
+The uploader does not say which organisation the tickets came from or how they were labelled. The text is already preprocessed, and it has no separate subject. The Week 4 audit covers these limits: [`week4_data_quality_report.md`](week4_data_quality_report.md).
 
-The target category must not be finalised until this audit is complete. Personal fields such as names and email addresses must be excluded from model inputs.
+**Replaced source:** the project first used the Kaggle Customer Support Ticket Dataset. It was replaced because its labels showed no detectable link to the ticket text: [`dataset_validity_report.md`](dataset_validity_report.md).
 
 ### 9.2 Microsoft / Endava ITSM Ticket-Classification Project
 
@@ -105,7 +105,7 @@ This dataset is therefore not suitable as the main text-classification dataset f
 ### Included
 
 1. Text-based multi-class classification of support tickets.
-2. Use of ticket subject and initial description as model input, subject to dataset audit.
+2. Use of the ticket text as model input.
 3. Development of one baseline and one advanced machine-learning classifier.
 4. Evaluation of both models using the same held-out test set.
 5. Comparison of overall and per-class performance.
@@ -127,7 +127,7 @@ This dataset is therefore not suitable as the main text-classification dataset f
 3. **Duplicate Leakage:** Check and remove exact or near-duplicate records before splitting data.
 4. **Class Imbalance:** Rare categories may be poorly classified. Report macro-F1 and per-class precision, recall, and F1 rather than relying only on accuracy.
 5. **Human Oversight:** Treat predicted categories as suggestions for review.
-6. **Dataset Limitations:** Document synthetic-looking records, inconsistent labels, missing values, and categories with insufficient examples.
+6. **Dataset Limitations:** Document unknown origin, preprocessed text, inconsistent labels, and categories with fewer examples.
 
 ## References
 
@@ -135,6 +135,6 @@ This dataset is therefore not suitable as the main text-classification dataset f
 
 [2] Microsoft / Endava proof-of-concept repository, “ITSM ticket classification.” https://github.com/pourabkarchaudhuri/itsm-ticket-classification
 
-[3] Suraj, “Customer Support Ticket Dataset,” Kaggle. https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
+[3] A. Goh, “IT Service Ticket Classification Dataset,” Kaggle, Version 1, 2024. https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset
 
 [4] C. Amaral, M. Fantinato, and S. Peres, “Incident management process enriched event log,” UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/498/incident+management+process+enriched+event+log

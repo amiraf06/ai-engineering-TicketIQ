@@ -15,7 +15,7 @@ def frame(rows):
 
 
 def one_per_label():
-    return [[f"Subject {i}", f"Body {i}", label] for i, label in enumerate(cfg.LABELS)]
+    return [[f"Ticket text {i}", label] for i, label in enumerate(cfg.LABELS)]
 
 
 class CleanTextTests(unittest.TestCase):
@@ -41,13 +41,13 @@ class CleanTextTests(unittest.TestCase):
 class PrepareFrameTests(unittest.TestCase):
     def test_removes_conflicts_then_duplicates(self):
         rows = one_per_label() + [
-            ["Dup", "same", cfg.LABELS[0]],
-            ["Dup", "same", cfg.LABELS[0]],
-            ["Clash", "text", cfg.LABELS[0]],
-            ["clash ", "TEXT", cfg.LABELS[1]],
+            ["dup same", cfg.LABELS[0]],
+            ["dup same", cfg.LABELS[0]],
+            ["Clash text", cfg.LABELS[0]],
+            ["clash  TEXT ", cfg.LABELS[1]],
         ]
         prepared, counts = prepare.prepare_frame(frame(rows))
-        self.assertEqual(len(prepared), 6)
+        self.assertEqual(len(prepared), len(cfg.LABELS) + 1)
         self.assertEqual(counts["conflicting_groups_excluded"], 1)
         self.assertEqual(counts["conflicting_records_excluded"], 2)
         self.assertEqual(counts["exact_duplicate_rows_removed"], 1)
@@ -63,8 +63,8 @@ class PrepareFrameTests(unittest.TestCase):
         good = frame(one_per_label())
         bad = {
             "missing column": good.drop(columns=[cfg.TARGET]),
-            "missing value": good.assign(**{cfg.DESCRIPTION: None}),
-            "blank value": good.assign(**{cfg.SUBJECT: "  "}),
+            "missing value": good.assign(**{cfg.TEXT: None}),
+            "blank value": good.assign(**{cfg.TEXT: "  "}),
             "unknown label": good.assign(**{cfg.TARGET: "Other"}),
         }
         for name, value in bad.items():

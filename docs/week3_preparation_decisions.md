@@ -1,40 +1,46 @@
-# Week 3 — Data Preparation Decisions
+# Week 3: Data Preparation Decisions
+
+**Version:** 2.0 (23 December 2026), for dataset S02. The decisions for the replaced dataset remain in Git history at commit `f8eeec2`.
 
 ## Selected pathway
-Pathway B (CSV/Excel) is selected. Raw source: `data/raw/customer_support_tickets.csv`. Prepared output: `data/processed/prepared_table.csv`. Manifest: `data/week3_manifest.json`. Pipeline: `src/ticketiq/prepare.py`. The original comparison was run in `notebooks/week3_pipeline.ipynb` in Google Colab. Raw source remains unchanged.
+
+Pathway B (CSV or Excel) is selected. The raw source is `data/raw/all_tickets_processed_improved_v3.csv` and is never changed. The code is [`src/ticketiq/prepare.py`](../src/ticketiq/prepare.py), the output is `data/processed/prepared_table.csv`, and the lineage record is `data/week3_manifest.json`.
 
 ## Selected fields
-- Inputs: `Ticket Subject`, `Ticket Description`
-- Target: `Ticket Type`
-- Exclude all other source fields, including direct identifiers, priority and post-submission/outcome fields.
+
+- **Input:** `Document`, called "ticket text" in this project.
+- **Target:** `Topic_group`, with eight categories.
+- The source has only these two columns. It has no separate subject, so none was created.
 
 ## Alternatives compared
-| Area | Approach A | Approach B (selected; all five labels remain) |
+
+| Area | Approach A | Approach B (selected) |
 |---|---|---|
 | Whitespace | Trim outer whitespace | Same |
-| Email patterns | Redact detected emails | Same |
-| Conflicting normalised input groups | Retain and flag | Exclude complete groups with multiple labels |
-| Exact duplicate modelling rows | Retain | Remove after conflict exclusion |
-| Phone-like patterns (8 to 15 digits) | Redact | Redact |
-| Brace placeholders | Preserve | Preserve |
+| Email patterns | Redact | Same |
+| Phone-like patterns (8 to 15 digits) | Redact | Same |
+| Texts with more than one label | Keep and flag | Exclude the whole group |
+| Exact duplicates | Keep | Remove |
+| Rows after preparation | 47,837 | 47,837 |
 
-Approach B prevents identical normalised inputs carrying contradictory labels and reduces duplicate leakage. Exclusion does not prove which source label is correct. The notebook compares actual row counts, duplicate counts, missingness and class counts; it stops if any of the five expected labels disappear.
+Both approaches give the same table on this source, because it has no exact duplicates and no conflicting texts. Approach B is kept because its rules protect the split if the source file ever changes.
 
 ## Validation and lineage
-Reload the prepared CSV and verify schema, row count, missingness, all five labels, exact duplicates, conflicting normalised inputs, non-empty output and file size. The B4 manifest records source/output paths and SHA-256 hashes, processing method, source metadata, comparison counts and limitations. Reopen the manifest and recompute both hashes. The original notebook ran these checks. In the maintained pipeline, `python -m ticketiq.prepare --check` rebuilds the table and compares it with the saved file and its recorded hash, which also confirms the row count.
+
+The pipeline checks the source hash, schema, missing values, all eight labels, duplicates, conflicts and email patterns. It stops if any check fails. `python -m ticketiq.prepare --check` rebuilds the table and compares it with the saved file and both manifests.
+
+## Near-duplicates
+
+Near-duplicates are kept in the table and handled at the split. Texts with a TF-IDF cosine similarity of 0.9 or more form one group, and a group never crosses the split. There are 1,635 such groups with more than one row, covering 7,200 rows. The result is 38,647 training rows and 9,190 test rows.
 
 ## Privacy and storage
-Exclude `Customer Name` and `Customer Email`; redact detected emails and phone-like patterns of 8 to 15 digits. Some of these may be order or serial numbers, which is an accepted loss. Pattern checks cannot guarantee anonymisation. Neither the raw CSV nor the prepared CSV is tracked in Git (raw CSV decision changed on 23 December 2026). The raw CSV was also removed from the public branch history on that date. Existing clones, and commits cached by GitHub, may still hold the old data. Colab `/content` is temporary; persist outputs in an access-controlled location.
 
-## Limitations and required decision
-1. General customer support, not verified ITSM incident data.
-2. `Ticket Type` is uploader-supplied, not independently verified ground truth.
-3. Excluded conflict groups remain in unchanged raw source.
-4. Personal information that the two patterns miss may remain.
-5. All descriptions contain a brace-delimited placeholder pattern. They are kept; the Week 4 addendum gives the reason.
-6. `Ticket Type` shows no detectable association with the ticket subject. See [`dataset_validity_report.md`](dataset_validity_report.md).
-7. **Some conflicts remain at description level.** After preparation, 49 identical descriptions (217 rows) still carry more than one label, because their subjects differ. The rule compares subject and description together, so "no conflicting inputs" applies only to that combination. The rows are kept because the subject is part of the model input. The later split must keep identical descriptions on one side, so that they cannot cause train/test leakage.
+Redaction found no email address or phone number to remove. Pattern checks cannot find personal names, and a few names remain. The names are not removed, because no reliable list or tool was tested. For this reason both CSV files stay local and no ticket text is published.
 
-**Dataset suitability decision (closed 23 December 2026):** the source is retained as an accepted limitation. The project makes no claim about real IT help-desk performance.
+## Limitations
 
-**Revision, 23 December 2026:** the original notebook also redacted phone-like patterns, but this document said they were only flagged. The text now matches the pipeline.
+1. The origin of the tickets and the labelling method are not documented (N.V.).
+2. The labels are supplied by the uploader and are not independently verified.
+3. The source text is already preprocessed, so it differs from what a user would type.
+4. Some texts look like email reply threads and may hold content written after the first submission.
+5. In 168 near-duplicate groups (961 rows), similar tickets have different labels. They are kept because the texts are not identical.

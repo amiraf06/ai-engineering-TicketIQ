@@ -1,7 +1,7 @@
 
 # TicketIQ: Evaluation Criteria Specification
 
-**Version:** 2.1 (Section 2 traceability completed 23 December 2026)  
+**Version:** 3.0 (revised 23 December 2026 for the new dataset and its single text column)  
 **Status:** Revised Week 2 Evaluation Plan
 
 ---
@@ -10,7 +10,7 @@
 
 TicketIQ has three connected objectives:
 
-- **O1:** Develop a baseline machine-learning model to classify support tickets into predefined categories using ticket subject and description.
+- **O1:** Develop a baseline machine-learning model to classify support tickets into predefined categories using the ticket text.
 - **O2:** Develop an advanced machine-learning model to classify support tickets into the same predefined categories using the same input data.
 - **O3:** Compare the performance of the baseline and advanced machine-learning models using standard classification evaluation metrics.
 
@@ -71,7 +71,7 @@ A confusion matrix shows the actual category against the predicted category. It 
 To make the comparison meaningful, both models must follow the same experimental conditions:
 
 1. Use the same audited dataset.
-2. Use the same ticket subject and description fields.
+2. Use the same ticket text field.
 3. Use the same target category column and category-label mapping.
 4. Apply the same text-cleaning procedure.
 5. Remove or resolve duplicates before splitting the data.
@@ -88,7 +88,7 @@ If a validation set is used for hyperparameter tuning, it must be separated from
 | Step | Activity | Expected Evidence |
 |---|---|---|
 | 1 | Audit and select the dataset and target category. | Dataset audit report and selected column list. |
-| 2 | Prepare ticket subject and description text. | Reproducible preprocessing pipeline. |
+| 2 | Prepare the ticket text. | Reproducible preprocessing pipeline. |
 | 3 | Remove duplicates and create training/test partitions. | Split indices and data-integrity checks. |
 | 4 | Train TF-IDF + Multinomial Naive Bayes. | Trained O1 pipeline and baseline predictions. |
 | 5 | Train TF-IDF + LinearSVC. | Trained O2 pipeline and advanced predictions. |

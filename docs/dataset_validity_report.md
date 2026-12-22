@@ -1,5 +1,7 @@
 # TicketIQ: Dataset Validity Report
 
+> **Note, 23 December 2026:** this report is the reason the dataset was changed. TicketIQ now uses S02, the IT Service Ticket Classification Dataset; see the [data inventory](week3_data_inventory.md). The report below describes the old dataset, S01, and is unchanged. Its decision to keep that dataset no longer applies.
+
 **Date:** 23 December 2026  
 **Dataset:** S01, Customer Support Ticket Dataset (Kaggle, `suraj520`, Version 1)  
 **Status:** Final for the Week 2–4 data audit. The dataset is retained with documented limitations  

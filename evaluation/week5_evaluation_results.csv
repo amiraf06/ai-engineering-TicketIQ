@@ -1,31 +1,31 @@
 candidate_id,model_id,model_version,item_id,category,difficulty_or_risk,status,actual_output,score,latency_seconds,input_tokens,output_tokens,failure_type,metric,device
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E01,Billing inquiry,ordinary,OK,Refund request,0,0.00094,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E02,Billing inquiry,ambiguous,OK,Refund request,0,0.0006,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E03,Cancellation request,ordinary,OK,Cancellation request,1,0.00049,,,,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E04,Cancellation request,ambiguous,OK,Refund request,0,0.00048,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E05,Product inquiry,ordinary,OK,Billing inquiry,0,0.00048,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E06,Product inquiry,edge,OK,Technical issue,0,0.0008,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E07,Refund request,ordinary,OK,Billing inquiry,0,0.00058,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E08,Refund request,ambiguous,OK,Technical issue,0,0.00049,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E09,Technical issue,ordinary,OK,Cancellation request,0,0.00068,,,incorrect_label,accuracy,CPU
-A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E10,Technical issue,edge,OK,Product inquiry,0,0.0005,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E01,Billing inquiry,ordinary,OK,Refund request,0,0.0006,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E02,Billing inquiry,ambiguous,OK,Refund request,0,0.00058,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E03,Cancellation request,ordinary,OK,Cancellation request,1,0.00064,,,,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E04,Cancellation request,ambiguous,OK,Refund request,0,0.00046,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E05,Product inquiry,ordinary,OK,Refund request,0,0.00053,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E06,Product inquiry,edge,OK,Cancellation request,0,0.00051,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E07,Refund request,ordinary,OK,Cancellation request,0,0.0005,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E08,Refund request,ambiguous,OK,Technical issue,0,0.0005,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E09,Technical issue,ordinary,OK,Cancellation request,0,0.0005,,,incorrect_label,accuracy,CPU
-B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E10,Technical issue,edge,OK,Product inquiry,0,0.00048,,,incorrect_label,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E01,Billing inquiry,ordinary,OK,Billing inquiry,1,0.66723,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E02,Billing inquiry,ambiguous,OK,Billing inquiry,1,0.69807,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E03,Cancellation request,ordinary,OK,Cancellation request,1,0.62537,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E04,Cancellation request,ambiguous,OK,Technical issue,0,0.65118,,,incorrect_label,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E05,Product inquiry,ordinary,OK,Product inquiry,1,0.6462,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E06,Product inquiry,edge,OK,Product inquiry,1,0.58618,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E07,Refund request,ordinary,OK,Refund request,1,0.63298,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E08,Refund request,ambiguous,OK,Technical issue,0,0.6409,,,incorrect_label,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E09,Technical issue,ordinary,OK,Technical issue,1,0.66158,,,,accuracy,CPU
-C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E10,Technical issue,edge,OK,Technical issue,1,0.62669,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E01,Access,ordinary,OK,Access,1,0.00156,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E02,Administrative rights,ordinary,OK,Hardware,0,0.00086,,,incorrect_label,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E03,HR Support,ordinary,OK,HR Support,1,0.00066,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E04,HR Support,ambiguous,OK,HR Support,1,0.00068,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E05,Hardware,ordinary,OK,Hardware,1,0.00066,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E06,Hardware,edge,OK,Hardware,1,0.0006,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E07,Internal Project,ordinary,OK,HR Support,0,0.00067,,,incorrect_label,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E08,Miscellaneous,edge,OK,Miscellaneous,1,0.0008,,,,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E09,Purchase,ambiguous,OK,Hardware,0,0.00068,,,incorrect_label,accuracy,CPU
+A,TF-IDF + MultinomialNB,scikit-learn 1.6.1,E10,Storage,ordinary,OK,Storage,1,0.00065,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E01,Access,ordinary,OK,Access,1,0.00062,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E02,Administrative rights,ordinary,OK,Hardware,0,0.00056,,,incorrect_label,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E03,HR Support,ordinary,OK,HR Support,1,0.00054,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E04,HR Support,ambiguous,OK,HR Support,1,0.00053,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E05,Hardware,ordinary,OK,Hardware,1,0.00052,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E06,Hardware,edge,OK,Hardware,1,0.00052,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E07,Internal Project,ordinary,OK,Internal Project,1,0.00054,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E08,Miscellaneous,edge,OK,Miscellaneous,1,0.00057,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E09,Purchase,ambiguous,OK,Purchase,1,0.00054,,,,accuracy,CPU
+B,TF-IDF + LinearSVC,scikit-learn 1.6.1,E10,Storage,ordinary,OK,Storage,1,0.0005,,,,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E01,Access,ordinary,OK,Access,1,1.01784,,,,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E02,Administrative rights,ordinary,OK,Administrative rights,1,1.03641,,,,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E03,HR Support,ordinary,OK,Internal Project,0,0.99536,,,incorrect_label,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E04,HR Support,ambiguous,OK,Administrative rights,0,0.99829,,,incorrect_label,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E05,Hardware,ordinary,OK,Hardware,1,1.02898,,,,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E06,Hardware,edge,OK,Hardware,1,0.94019,,,,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E07,Internal Project,ordinary,OK,Administrative rights,0,0.99026,,,incorrect_label,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E08,Miscellaneous,edge,OK,Administrative rights,0,0.94445,,,incorrect_label,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E09,Purchase,ambiguous,OK,Hardware,0,0.96126,,,incorrect_label,accuracy,CPU
+C,MoritzLaurer/deberta-v3-base-zeroshot-v2.0-c,bddf8c5411c34ac3565e16e04384fd68b2618dda,E10,Storage,ordinary,OK,Storage,1,0.97067,,,,accuracy,CPU

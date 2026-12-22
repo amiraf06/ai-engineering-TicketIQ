@@ -1,6 +1,7 @@
 """Shared split, model definitions and metrics for O1, O2 and O3."""
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -28,7 +29,7 @@ MODELS = {
 
 
 def make_text(frame):
-    return frame[cfg.SUBJECT] + "\n" + frame[cfg.DESCRIPTION]
+    return frame[cfg.TEXT]
 
 
 def make_pipeline(name):
@@ -39,23 +40,26 @@ def make_pipeline(name):
     return Pipeline([("tfidf", TfidfVectorizer()), ("classifier", classifier)])
 
 
-def near_duplicate_groups(descriptions, threshold=cfg.NEAR_DUPLICATE_COSINE, block=1000):
-    """Group descriptions whose TF-IDF cosine similarity reaches ``threshold``.
+def near_duplicate_groups(texts, threshold=cfg.NEAR_DUPLICATE_COSINE, block=400):
+    """Group ticket texts whose TF-IDF cosine similarity reaches ``threshold``.
 
     Uses no labels. Digits and punctuation are ignored, so texts that differ only
     in those are always grouped.
     """
-    keys = descriptions.map(lambda v: re.sub(r"[\W\d_]+", " ", normalize(v)).strip())
+    keys = texts.map(lambda v: re.sub(r"[\W\d_]+", " ", normalize(v)).strip())
     unique = keys.drop_duplicates().tolist()
     position = {key: i for i, key in enumerate(unique)}
-    vectors = TfidfVectorizer(token_pattern=r"(?u)\b\w+\b").fit_transform(unique)
-    rows, columns = [], []
-    for start in range(0, len(unique), block):
-        similar = (vectors[start : start + block] @ vectors.T).tocoo()
+    vectors = TfidfVectorizer(token_pattern=r"(?u)\b\w+\b", dtype=np.float32).fit_transform(unique)
+    transposed = vectors.T.tocsr()
+
+    def pairs(start):
+        similar = (vectors[start : start + block] @ transposed).tocoo()
         hit = similar.data >= threshold
-        rows.append(similar.row[hit] + start)
-        columns.append(similar.col[hit])
-    rows, columns = np.concatenate(rows), np.concatenate(columns)
+        return similar.row[hit] + start, similar.col[hit]
+
+    with ThreadPoolExecutor(4) as pool:
+        found = list(pool.map(pairs, range(0, len(unique), block)))
+    rows, columns = (np.concatenate(part) for part in zip(*found))
     graph = coo_matrix((np.ones(len(rows)), (rows, columns)), shape=(len(unique),) * 2)
     component = connected_components(graph, directed=False)[1]
     return keys.map(position).map(lambda i: component[i]).to_numpy()

@@ -1,7 +1,7 @@
 
 # TicketIQ: V1 Architecture Specification, Decisions, and Traceability
 
-**Version:** 2.1 (revised 23 December 2026)  
+**Version:** 3.0 (revised 23 December 2026 for the new dataset)  
 **Status:** Revised Week 2 Conceptual V1 Architecture
 
 ---
@@ -10,11 +10,11 @@
 
 ### 1. Baseline Simple Flow
 
-Support Ticket (Subject + Initial Description) -> Text Preprocessing -> TF-IDF Features -> Baseline Classifier -> Predicted Ticket Category
+Support Ticket Text -> Text Preprocessing -> TF-IDF Features -> Baseline Classifier -> Predicted Ticket Category
 
 ### 2. What the Simple Architecture Can Do
 
-- Accepts a support ticket's subject and initial description.
+- Accepts the text of a support ticket.
 - Converts the text into numerical TF-IDF features.
 - Uses one trained baseline model to predict a predefined ticket category.
 - Returns the predicted category for human review.
@@ -45,7 +45,7 @@ The solution is not to add unrelated capabilities such as historical-ticket retr
 
 | Requirement ID | What Does the Requirement Need? | Architecture Response |
 |---|---|---|
-| FR1, FR2, RAI1, RAI2 | Accept ticket subject and initial description, validate text, and exclude unnecessary personal or post-submission fields. | Ticket Input and Data Validation |
+| FR1, FR2, RAI1, RAI2 | Accept the ticket text, validate it, and exclude unnecessary personal or post-submission fields. | Ticket Input and Data Validation |
 | FR2, RAI2, RAI4 | Clean selected text, create a consistent representation, and prevent test-data leakage and duplicate contamination. | Data Preprocessing and Split Pipeline |
 | O1, FR3 | Train a baseline classifier using selected ticket text and predefined category labels. | O1 Baseline Model: TF-IDF + Multinomial Naive Bayes |
 | O2, FR4 | Train an advanced classifier using the same input fields and target categories. | O2 Advanced Model: TF-IDF + LinearSVC |
@@ -61,10 +61,10 @@ The architecture uses two parallel model-training paths after a shared data-prep
 
 ### 1. Main Components
 
-1. **User / Support Agent:** Supplies a support ticket's subject and initial description, or reviews a sample ticket during experimentation.
-2. **Ticket Input:** Accepts the selected text fields and checks that the input is not empty.
+1. **User / Support Agent:** Supplies the text of a support ticket, or reviews a sample ticket during experimentation.
+2. **Ticket Input:** Accepts the ticket text and checks that it is not empty.
 3. **Dataset Audit and Selection:** Checks candidate dataset fields, missing values, duplicate records, category labels, class distribution, and reuse conditions.
-4. **Data Preprocessing:** Combines selected text fields, applies consistent text cleaning, and prepares data for TF-IDF transformation.
+4. **Data Preprocessing:** Applies consistent text cleaning to the ticket text and prepares data for TF-IDF transformation.
 5. **Data Split and Leakage Control:** Separates training and held-out test records after duplicate checks. Test records remain unavailable to model fitting and tuning.
 6. **O1 Baseline Model:** Uses TF-IDF features with Multinomial Naive Bayes to establish baseline classification performance.
 7. **O2 Advanced Model:** Uses TF-IDF features with LinearSVC to provide a second classification approach for the same task.
@@ -77,7 +77,7 @@ The architecture uses two parallel model-training paths after a shared data-prep
 ```mermaid
 flowchart TD
     A[Support Ticket Dataset] --> B[Dataset Audit and Selection]
-    B --> C[Select Subject + Initial Description]
+    B --> C[Select Ticket Text]
     C --> D[Text Cleaning and Preprocessing]
     D --> E[Duplicate Check and Train/Test Split]
     E --> F[Training Data]
@@ -105,13 +105,13 @@ The same architecture as a presentation image:
 
 ![TicketIQ conceptual architecture](week2_architecture_v1.png)
 
-**Correction, 23 December 2026:** the earlier image had a line joining Held-out Test Data to the LinearSVC training path. It was a drawing error and has been removed. Test data is used only for predictions and evaluation, as the Mermaid diagram already showed.
+**Correction, 23 December 2026:** the earlier image had a line joining Held-out Test Data to the LinearSVC training path. It was a drawing error and has been removed. The input box now reads "Select Ticket Text", because the new dataset has one text column. Test data is used only for predictions and evaluation, as the Mermaid diagram already showed.
 
 ### 3. Runtime Prediction Flow
 
 ```mermaid
 flowchart LR
-    A[User enters ticket subject and description] --> B[Input validation]
+    A[User enters ticket text] --> B[Input validation]
     B --> C[Saved text preprocessing and TF-IDF transform]
     C --> D[Selected trained classifier]
     D --> E[Predicted ticket category]
@@ -148,13 +148,13 @@ The training/evaluation architecture contains both models. The demonstration int
 - **Does each major component support an objective or requirement?**  
   Yes. The shared data pipeline supports both classifiers, the two model components fulfil O1 and O2, and the evaluation component fulfils O3.
 - **Are both models solving the same task?**  
-  Yes. Both models use the same selected ticket text fields and target category labels.
+  Yes. Both models use the same ticket text and target category labels.
 - **Is the comparison fair?**  
   It will be fair if both models use the same held-out test records, label mapping, and evaluation metrics, with no test-data fitting or tuning.
 - **Has unnecessary complexity been avoided?**  
   Yes. Historical retrieval, resolution recommendation, chatbot functionality, and deep-learning fine-tuning are excluded from V1.
 - **Is the dataset confirmed?**  
-  Yes, with limitations (updated 23 December 2026). The Kaggle dataset and `Ticket Type` target are retained, although the audit found no detectable association between the labels and the ticket subjects. See [`dataset_validity_report.md`](dataset_validity_report.md).
+  Yes, with limitations (updated 23 December 2026). The project uses the Kaggle IT Service Ticket Classification Dataset, with `Document` as input and `Topic_group` as target. It replaced the first dataset, whose labels did not match its text. See [`week4_data_quality_report.md`](week4_data_quality_report.md) and [`dataset_validity_report.md`](dataset_validity_report.md).
 
 ---
 
