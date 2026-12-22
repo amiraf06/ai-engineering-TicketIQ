@@ -1,6 +1,6 @@
 """Suggest a category for one ticket.
 
-    python -m ticketiq.predict --subject "..." --description "..."
+    python -m ticketiq.predict --text "..."
 
 Run ``python -m ticketiq.evaluate`` first to train the models.
 """
@@ -31,11 +31,11 @@ def load_model(name):
     return joblib.load(path)
 
 
-def predict(bundle, subject, description):
-    subject, description = clean_text(subject), clean_text(description)
-    if not subject or not description:
-        raise ValueError("Subject and description must both contain text.")
-    category = str(bundle["model"].predict([f"{subject}\n{description}"])[0])
+def predict(bundle, text):
+    text = clean_text(text)
+    if not text:
+        raise ValueError("The ticket text must not be blank.")
+    category = str(bundle["model"].predict([text])[0])
     return {
         "suggested_category": category,
         "model": bundle["name"],
@@ -46,14 +46,13 @@ def predict(bundle, subject, description):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Suggest a support-ticket category.")
-    parser.add_argument("--subject", required=True)
-    parser.add_argument("--description", required=True)
+    parser.add_argument("--text", required=True, help="the ticket text")
     parser.add_argument("--model", choices=sorted(MODELS), help="default: show both")
     args = parser.parse_args(argv)
 
     for name in [args.model] if args.model else MODELS:
         try:
-            result = predict(load_model(name), args.subject, args.description)
+            result = predict(load_model(name), args.text)
         except (ValueError, FileNotFoundError) as error:
             parser.error(str(error))
         print(f"{result['model']}: {result['suggested_category']}")

@@ -1,7 +1,7 @@
 
 # TicketIQ: Project Framing, Application Scope, and Requirements Specification
 
-**Version:** 2.1 (revised 23 December 2026; changes listed in Section 4)  
+**Version:** 3.0 (revised 23 December 2026; changes listed in Section 4)  
 **Status:** Revised Week 2 Engineering Specification
 
 ---
@@ -13,12 +13,12 @@
 | Problem + Evidence | Support teams receive tickets containing technical issues or service requests. Staff may need to read each ticket and assign a category before routing or handling it. Manual categorisation can be time-consuming and inconsistent. Al-Hawari and Barham (2021) investigated machine-learning ticket classification in a help-desk workflow [1]. A Microsoft/Endava proof-of-concept also documents automated ticket classification as an ITSM use case [2]. |
 | Existing Approaches | 1. Al-Hawari & Barham (2021) [1]: Supervised machine learning for help-desk ticket classification. 2. Microsoft / Endava [2]: Text preprocessing and ticket-field classification. 3. Public support-ticket datasets [3]: Candidate data for supervised text-classification experiments. |
 | Project / Engineering Gap | Ticket classification is an established task. TicketIQ's engineering focus is to implement two classical machine-learning models for the same text-classification problem and compare them under a controlled and reproducible experiment. |
-| Objective O1 | To develop a baseline machine-learning model to classify support tickets into predefined categories using ticket subject and description. |
+| Objective O1 | To develop a baseline machine-learning model to classify support tickets into predefined categories using the ticket text. |
 | Objective O2 | To develop an advanced machine-learning model to classify support tickets into the same predefined categories using the same input data. |
 | Objective O3 | To compare the performance of the baseline and advanced machine-learning models using standard classification evaluation metrics. |
 | Intended Users | IT help-desk agents and IT support staff who review and categorise incoming support tickets. |
-| Supported Tasks | 1. Accept ticket subject and initial description text. 2. Process text into machine-learning features. 3. Predict one predefined ticket category. 4. Compare baseline and advanced model outputs during evaluation. 5. Present the predicted category as a suggestion for human review. |
-| Information / Knowledge Domain | Public support-ticket datasets containing initial ticket text and a suitable category label. The project uses the Kaggle Customer Support Ticket Dataset [3]. Its checks are complete and its limitations are recorded in [`dataset_validity_report.md`](dataset_validity_report.md). |
+| Supported Tasks | 1. Accept the ticket text. 2. Process text into machine-learning features. 3. Predict one predefined ticket category. 4. Compare baseline and advanced model outputs during evaluation. 5. Present the predicted category as a suggestion for human review. |
+| Information / Knowledge Domain | Public IT service tickets with a category label. The project uses the Kaggle IT Service Ticket Classification Dataset [3], which has one text column and eight categories. Its audit is in [`week4_data_quality_report.md`](week4_data_quality_report.md). |
 | Operating Context | A local or locally runnable academic prototype used to demonstrate text-based ticket categorisation. A human user reviews the predicted category. |
 | Important Constraints | 1. Dataset text fields and category labels must be audited. 2. Both models must use the same input fields, target categories, and data partitions. 3. Only information available at initial ticket submission may be used. 4. Prefer classical scikit-learn models that run locally. 5. The project must remain feasible within one semester. |
 | Explicit Out-of-Scope Tasks | 1. Similar-ticket retrieval and historical case search. 2. Displaying historical resolutions. 3. Generating fixes using a language model or chatbot. 4. Automatically routing, closing, prioritising, or modifying production tickets. 5. Priority prediction as a separate task. 6. Deep-learning or large-language-model fine-tuning. |
@@ -30,7 +30,7 @@
 
 | ID | Requirement - The System SHALL | Scope Boundary - SHALL NOT |
 |---|---|---|
-| FR1 | Accept a support ticket's subject and initial description as text input for classification. | Require resolution notes, closing comments, or other post-resolution information for prediction. |
+| FR1 | Accept the text of a support ticket as input for classification. | Require resolution notes, closing comments, or other post-resolution information for prediction. |
 | FR2 | Preprocess the selected ticket text and transform it into numerical features using the agreed text-representation method, initially TF-IDF. | Fit preprocessing vocabulary or feature weights using held-out test data. |
 | FR3 | Provide a baseline classification model using TF-IDF features and Multinomial Naive Bayes, subject to dataset compatibility. | Use a different target-label definition or test split from the advanced model. |
 | FR4 | Provide an advanced classification model using TF-IDF features and LinearSVC, subject to dataset suitability. | Use additional input fields or test records unavailable to the baseline model. |
@@ -67,10 +67,12 @@
 
 | Item | Change | Reason |
 |---|---|---|
-| Section 0, Information / Knowledge Domain | The Kaggle dataset changed from a candidate to the dataset in use | The audit is complete and its limitations are documented |
-| NFR1 | States that model selection needs a minimum above the majority-class baseline | The original target only required metrics to be reported, so a model no better than guessing would have passed |
-| NFR4 | Numeric target added | Version 2.0 deferred it until a prototype existed. One second is a project judgement: it is short enough not to interrupt an agent who reviews tickets one at a time. Start-up and model loading are excluded because the requirement measures prediction after loading. The target was set after an early prototype had been timed, so meeting it is not independent evidence. Measured latency will be reported with the model evaluation |
-| RAI4 | Target now covers near-duplicates | The requirement named them, but the target did not |
+| Dataset (version 3.0) | The Customer Support Ticket Dataset was replaced by the IT Service Ticket Classification Dataset | The old labels showed no detectable link to the ticket text; see [`dataset_validity_report.md`](dataset_validity_report.md) |
+| FR1, O1 and supported tasks (version 3.0) | "Subject and initial description" became "ticket text" | The new dataset has one text column. No subject was invented |
+| Target categories (version 3.0) | Five categories became eight: Access, Administrative rights, HR Support, Hardware, Internal Project, Miscellaneous, Purchase and Storage | These are the categories of the new dataset |
+| NFR1 (version 2.1) | States that model selection needs a minimum above the majority-class baseline | The original target only required metrics to be reported, so a model no better than guessing would have passed |
+| NFR4 (version 2.1) | Numeric target added | Version 2.0 deferred it until a prototype existed. One second is a project judgement: it is short enough not to interrupt an agent who reviews tickets one at a time. Start-up and model loading are excluded because the requirement measures prediction after loading. The target was set after an early prototype had been timed, so meeting it is not independent evidence. Measured latency will be reported with the model evaluation |
+| RAI4 (version 2.1) | Target now covers near-duplicates | The requirement named them, but the target did not |
 
 ---
 
@@ -90,4 +92,4 @@ TicketIQ will therefore report macro-F1, per-class precision, recall, F1, and a 
 
 [2] Microsoft / Endava, “ITSM ticket classification proof-of-concept repository,” GitHub. https://github.com/pourabkarchaudhuri/itsm-ticket-classification
 
-[3] Suraj, “Customer Support Ticket Dataset,” Kaggle. https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
+[3] A. Goh, “IT Service Ticket Classification Dataset,” Kaggle, Version 1, 2024. https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset

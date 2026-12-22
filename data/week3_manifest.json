@@ -1,50 +1,53 @@
 {
-  "pipeline_version": "week3-v2",
-  "generated_at_utc": "2026-12-22T19:34:34+00:00",
+  "pipeline_version": "week3-v3",
+  "generated_at_utc": "2026-12-22T21:15:24+00:00",
   "project": "TicketIQ",
   "generator": "python -m ticketiq.prepare",
   "storage": "Neither the raw source CSV nor the prepared CSV is tracked in Git. Both are kept locally.",
   "source": {
-    "path": "data/raw/customer_support_tickets.csv",
-    "sha256": "b06a9cde84da65db388bd964d75f88ee1eed96607cf75d0c35f09c3f11bf8bea",
-    "url": "https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset",
-    "owner": "suraj520",
-    "version": "Version 1",
-    "licence": "CC0: Public Domain, as displayed on Kaggle"
+    "path": "data/raw/all_tickets_processed_improved_v3.csv",
+    "sha256": "044fdace33fa564e1e60453f2941dafc95539c99878b0d32746950394b9dd4d4",
+    "url": "https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset",
+    "owner": "adisongoh (Adison Goh)",
+    "version": "Version 1, last updated 2024-02-18",
+    "licence_checked": "2026-12-23",
+    "licence": "CC0: Public Domain, as declared by the uploader on Kaggle"
   },
   "output": {
     "path": "data/processed/prepared_table.csv",
-    "sha256": "fabf31c4c20f9cb8d522eda0f326b1d084f329d78798e19be13d630c8b68261a",
-    "bytes": 2717966,
-    "rows": 8240,
+    "sha256": "c027d4fbee2b486897c4b8f042dfb1d5a5a9a7b327147828469964136958d232",
+    "bytes": 14520734,
+    "rows": 47837,
     "columns": [
-      "Ticket Subject",
-      "Ticket Description",
-      "Ticket Type"
+      "Document",
+      "Topic_group"
     ],
     "label_counts": {
-      "Billing inquiry": 1601,
-      "Cancellation request": 1640,
-      "Product inquiry": 1601,
-      "Refund request": 1703,
-      "Technical issue": 1695
+      "Access": 7125,
+      "Administrative rights": 1760,
+      "HR Support": 10915,
+      "Hardware": 13617,
+      "Internal Project": 2119,
+      "Miscellaneous": 7060,
+      "Purchase": 2464,
+      "Storage": 2777
     }
   },
   "processing": [
-    "Select subject, description and Ticket Type.",
+    "Select Document (ticket text) and Topic_group (label).",
     "Trim outer whitespace.",
     "Redact detected emails; redact phone-like patterns of 8-15 digits.",
     "Exclude normalised inputs that carry more than one label.",
     "Remove exact duplicate rows."
   ],
   "counts": {
-    "source_rows": 8469,
-    "conflicting_groups_excluded": 85,
-    "conflicting_records_excluded": 205,
-    "exact_duplicate_rows_removed": 24,
-    "prepared_rows": 8240,
-    "emails_redacted_in_source": 80,
-    "phones_redacted_in_source": 102
+    "source_rows": 47837,
+    "conflicting_groups_excluded": 0,
+    "conflicting_records_excluded": 0,
+    "exact_duplicate_rows_removed": 0,
+    "prepared_rows": 47837,
+    "emails_redacted_in_source": 0,
+    "phones_redacted_in_source": 0
   },
   "validation": {
     "non_empty": true,
@@ -56,8 +59,9 @@
     "no_detected_emails": true
   },
   "limitations": [
-    "General customer-support data, not verified ITSM incidents.",
-    "Labels show no detectable association with the ticket subject; see docs/dataset_validity_report.md.",
+    "The uploader does not document where the tickets came from or how they were labelled.",
+    "The source text is already preprocessed: lower case, no digits, many common words missing.",
+    "A few personal names remain in the text.",
     "Pattern-based redaction does not guarantee anonymisation."
   ]
 }

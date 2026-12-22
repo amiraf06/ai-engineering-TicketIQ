@@ -3,11 +3,11 @@
 
 **Project Domain:** IT Support / IT Service Management (ITSM)  
 **Project Type:** AI Engineering Prototype  
-**Status:** Weeks 2 to 5 complete. Model selection decision: **HOLD** (no model accepted yet)
+**Status:** Weeks 1 to 5 complete. Selected model: **TF-IDF + LinearSVC**, for the V1 academic prototype only
 
 ## 1. Project Overview
 
-TicketIQ is a machine-learning prototype that classifies incoming support tickets into predefined categories using ticket subject and initial description.
+TicketIQ is a machine-learning prototype that classifies incoming support tickets into predefined categories using the ticket text.
 
 The project develops two classification models using the same input data and target categories: a baseline model and an advanced model. Their performance is then evaluated and compared using standard classification metrics.
 
@@ -27,7 +27,7 @@ The project uses a public ticket dataset whose data quality, label suitability a
 
 ## 3. Project Objectives
 
-- **O1 – Baseline Model:** To develop a baseline machine-learning model to classify support tickets into predefined categories using ticket subject and description.
+- **O1 – Baseline Model:** To develop a baseline machine-learning model to classify support tickets into predefined categories using the ticket text.
 - **O2 – Advanced Model:** To develop an advanced machine-learning model to classify support tickets into the same predefined categories using the same input data.
 - **O3 – Model Comparison:** To compare the performance of the baseline and advanced machine-learning models using standard classification evaluation metrics.
 
@@ -43,33 +43,35 @@ Both models will use the same selected text fields, target labels, preprocessing
 
 The proposed models are available through scikit-learn. They can be trained locally and do not require a paid AI API or GPU.
 
-The final model choice remains subject to experimental results.
+The model choice follows from experimental results, shown below.
 
-### Topic 5 model selection: HOLD
+### Topic 5 model selection: LinearSVC selected
 
-No candidate passed every mandatory check, so no model is accepted. A local zero-shot model, DeBERTa, was added as candidate C. It leads on the ten synthetic tickets, but no candidate beat the majority-class baseline of 20.5% on held-out data.
+Candidate B, TF-IDF + LinearSVC, passed every mandatory check and had the highest macro-F1. A local zero-shot model, DeBERTa, was tested as candidate C and failed three checks. Always guessing the largest category gives 30.0% on the same held-out tickets.
 
-| Candidate | Synthetic tickets (need 7/10) | Held-out accuracy (1,655) | p90 latency (limit 1 s) | Result |
-|---|---:|---:|---:|---|
-| A: TF-IDF + MultinomialNB | 1/10 | 19.6% | 0.9 ms | Fail |
-| B: TF-IDF + LinearSVC | 1/10 | 18.9% | 0.9 ms | Fail |
-| C: `deberta-v3-base-zeroshot-v2.0-c` | 8/10 | 19.9% | 829 ms | Fail (held-out check) |
+| Candidate | Synthetic tickets (need 7/10) | Held-out accuracy (400 shared) | Macro-F1 | p90 latency (limit 1 s) | Result |
+|---|---:|---:|---:|---:|---|
+| A: TF-IDF + MultinomialNB | 7/10 | 73.0% | 0.638 | 0.8 ms | Pass |
+| **B: TF-IDF + LinearSVC** | **9/10** | **84.0%** | **0.821** | **0.9 ms** | **Selected** |
+| C: `deberta-v3-base-zeroshot-v2.0-c` | 5/10 | 15.0% | 0.166 | 1,345 ms | Fail |
+
+On the full test set of 9,190 tickets, A reaches 73.3% and B reaches 84.8%. These are results on one public dataset. They do not prove performance in a real help desk.
 
 - **Decision record:** [Markdown](docs/week5_model_selection_decision_record.md) and [PDF](docs/week5_model_selection_decision_record.pdf)
-- **Evidence:** [ten tickets](evaluation/week5_private_eval.json), [protocol](evaluation/week5_protocol.json), [results](evaluation/week5_evaluation_results.csv), [summary](evaluation/week5_summary.json) and [notebook](notebooks/week5_model_selection.ipynb)
+- **Evidence:** [ten tickets](evaluation/week5_private_eval.json), [protocol](evaluation/week5_protocol.json), [results](evaluation/week5_evaluation_results.csv), [summary](evaluation/week5_summary.json), [A and B comparison](evaluation/model_comparison.json) and [notebook](notebooks/week5_model_selection.ipynb)
 
 **Unresolved actions:**
 
-1. Ask GitHub Support to remove cached copies of the old commits. The public branch history was cleaned on 23 December 2026: the raw CSV, `ticketiq_dataset.csv` and student matric numbers are gone from every commit on `main`. Existing clones, and commits cached by GitHub, may still hold the old data.
-2. Get independent labels for a sample of tickets, then rerun all candidates.
-3. Get an independent review of the ten synthetic tickets. They were drafted by an AI assistant and reviewed by the project owner after the run, not independently reviewed.
+1. Get a human review of the ten synthetic tickets. An AI assistant drafted them and their labels. They were checked against the frozen category definitions by a second AI assistant after the run; not reviewed by a human.
+2. Get independent labels for a sample of dataset tickets.
+3. Ask GitHub Support to remove cached copies of old commits. The old raw file and student matric numbers were removed from the public branch history on 23 December 2026, but existing clones, and commits cached by GitHub, may still hold them.
 
 ## Preparing the Data
 
 Tested with Python 3.9.1 on Windows.
 
 1. Install the dependencies: `pip install -r requirements.txt`
-2. Download `customer_support_tickets.csv` (Version 1) from the public [Kaggle dataset](https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset) and save it unmodified in `data/raw/`. It is not tracked in Git. The preparation step checks its SHA-256.
+2. Download `all_tickets_processed_improved_v3.csv` (Version 1) from the public [Kaggle dataset](https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset) and save it unmodified in `data/raw/`. It is not tracked in Git. The preparation step checks its SHA-256.
 3. Make the package visible. PowerShell: `$env:PYTHONPATH = "src"`. Bash: `export PYTHONPATH=src`
 
 | Task | Command |
@@ -78,15 +80,15 @@ Tested with Python 3.9.1 on Windows.
 | Verify data and hashes | `python -m ticketiq.prepare --check` |
 | Run the tests | `python -m unittest discover tests` |
 | Train and compare A and B | `python -m ticketiq.evaluate` |
-| Run the Topic 5 evaluation (about 20 minutes on a CPU) | `pip install -r requirements-week5.txt`, then `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/week5_model_selection.ipynb` |
+| Run the Topic 5 evaluation (about 10 minutes on a CPU) | `pip install -r requirements-week5.txt`, then `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/week5_model_selection.ipynb` |
 
 ## 5. Proposed V1 Workflow
 
 1. Load the selected support-ticket dataset.
 2. Audit missing values, duplicate records, text quality, category labels, class distribution, and reuse conditions.
-3. Select valid ticket subject and initial description fields as model input.
-4. Select one suitable category field as the classification target, subject to the dataset audit.
-5. Clean and combine the selected text fields.
+3. Select the ticket text (`Document`) as model input.
+4. Select the category field (`Topic_group`) as the classification target, subject to the dataset audit.
+5. Clean the ticket text.
 6. Remove or resolve duplicate records before creating the data split.
 7. Split the dataset into training and held-out test sets using stratified sampling where possible.
 8. Train O1 using TF-IDF and Multinomial Naive Bayes.
@@ -132,27 +134,24 @@ No performance result is assumed in advance. O2 is called the advanced model bec
 
 ## 8. Dataset
 
-**Customer Support Ticket Dataset – Kaggle**
+**IT Service Ticket Classification Dataset, Kaggle (Adison Goh, Version 1)**
 
-https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
+https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset
 
-The source contains 8,469 records. After preparation, 8,240 remain: 205 records with conflicting labels and 24 exact duplicates were removed.
+The source contains 47,837 tickets in eight categories: Access, Administrative rights, HR Support, Hardware, Internal Project, Miscellaneous, Purchase and Storage. No record had to be removed, because the file has no missing values, exact duplicates or conflicting labels. The licence is CC0: Public Domain, as declared by the uploader on Kaggle; it was checked on 23 December 2026.
 
-The project keeps this dataset, with two accepted limitations. It holds general customer-support tickets, not verified ITSM incidents, and its labels show no detectable association with the ticket subject. Results on this data must not be presented as evidence of real IT help-desk performance. See the [dataset validity report](docs/dataset_validity_report.md) and the [data quality report](docs/week4_data_quality_report.md).
+`Document` (ticket text) is the model input and `Topic_group` is the target. The source has no separate subject field.
 
-The dataset audit examined:
-- Missing values in the selected input and target columns.
-- Duplicate ticket records.
-- Text quality and consistency in ticket subject and description.
-- Category label consistency and class distribution.
-- Records that may contain irrelevant, incomplete, or unsuitable information.
-- Dataset reuse conditions and suitability for academic use.
+The project accepts four limitations:
 
-Ticket subject and initial description are the model inputs. `Ticket Type` is the target.
+- The uploader does not document where the tickets came from or how they were labelled.
+- The text was already preprocessed: it has no capital letters or digits, and many common words are missing.
+- The categories are uneven, from 28.5% (Hardware) to 3.7% (Administrative rights).
+- A few personal names remain in the text, so neither the raw file nor the prepared table is tracked in Git.
 
-Customer names, emails and all other unused columns are excluded from the model input. Emails and phone-like numbers in the text are redacted, although this does not guarantee anonymisation.
+See the [data inventory](docs/week3_data_inventory.md) and the [data quality report](docs/week4_data_quality_report.md).
 
-Neither the raw file nor the prepared table is tracked in Git. The raw file contains customer name and email columns, so it was removed from tracking and from the public branch history on 23 December 2026. Existing clones, and commits cached by GitHub, may still hold the old data.
+**Earlier dataset.** The project first used the Customer Support Ticket Dataset. It was replaced on 23 December 2026, because its labels showed no detectable association with the ticket text. The [dataset validity report](docs/dataset_validity_report.md) gives the evidence. That file held customer name and email columns, and it was removed from the public branch history on the same date. Existing clones, and commits cached by GitHub, may still hold it.
 
 ## 9. Responsible AI and Data Integrity
 
@@ -169,7 +168,9 @@ Neither the raw file nor the prepared table is tracked in Git. The raw file cont
 
 [2] Microsoft / Endava proof-of-concept repository, “ITSM ticket classification.” https://github.com/pourabkarchaudhuri/itsm-ticket-classification
 
-[3] Suraj, “Customer Support Ticket Dataset,” Kaggle. https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
+[3] A. Goh, “IT Service Ticket Classification Dataset,” Kaggle, Version 1, 2024. https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset
+
+[4] Suraj, “Customer Support Ticket Dataset,” Kaggle (used until 23 December 2026). https://www.kaggle.com/datasets/suraj520/customer-support-ticket-dataset
 
 ## 11. Weekly Progress
 
@@ -178,8 +179,8 @@ Neither the raw file nor the prepared table is tracked in Git. The raw file cont
 | W1 | Define the problem, review existing work, and identify candidate datasets. | Initial project scope and README. | Completed |
 | W2 | Finalise objectives, requirements, evaluation criteria, and conceptual architecture. | Updated Week 2 specifications. | Completed |
 | W3 | Download and inspect the candidate dataset; verify fields and reuse conditions. | Dataset audit notes, manifest, and preparation workflow. | Completed |
-| W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Completed; dataset retained with documented limitations |
-| W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment and model selection record. | Completed; decision HOLD |
+| W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Completed; repeated on 23 December 2026 for the new dataset |
+| W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment and model selection record. | Completed; LinearSVC selected for V1 |
 | W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | First experiment completed in W5 |
 | W7 | Conduct initial evaluation and review the proposal based on feedback. | Initial model results and proposal updates. | Planned |
 | W8 | Semester break; organise code, notes, and backlog. | Updated task list if needed. | Semester break |

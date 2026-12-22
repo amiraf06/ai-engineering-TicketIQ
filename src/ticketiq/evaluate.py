@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import scipy
 import sklearn
-from scipy.stats import binomtest, chi2_contingency
+from scipy.stats import binomtest
 from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 
 from . import config as cfg
@@ -29,6 +29,7 @@ from .modelling import (
 )
 from .prepare import load_prepared, sha256_bytes, write_json
 
+REPLY_MARKER = r"\b(?:re|sent (?:mon|tues|wednes|thurs|fri|satur|sun)day)\b"
 RESULTS_PATH = cfg.EVALUATION_DIR / "model_comparison.json"
 
 
@@ -47,41 +48,58 @@ def latency_ms(model, texts):
     }
 
 
-def label_signal(frame, train_text, train_labels, train_groups):
-    """Check whether the text says anything about the label.
+def label_signal(train_text, train_labels, train_groups):
+    """Check whether the text carries information about the label.
 
-    Model checks use the training split only. The chi-squared test uses every row,
-    as a description of the dataset; nothing is tuned from it.
+    Uses the training split only: real labels are compared with shuffled labels.
     """
-    table = pd.crosstab(frame[cfg.SUBJECT], frame[cfg.TARGET])
-    chi2, p_value, dof, _ = chi2_contingency(table)
     folds = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=cfg.RANDOM_SEED)
     shuffled = np.random.default_rng(cfg.RANDOM_SEED).permutation(train_labels)
 
-    result = {"cross_validation_on_training_split": {}}
-    for name in ["majority", *MODELS]:
+    def cross_validate(name, labels):
         predicted = cross_val_predict(
-            make_pipeline(name), train_text, train_labels, groups=train_groups, cv=folds
+            make_pipeline(name), train_text, labels, groups=train_groups, cv=folds, n_jobs=4
         )
-        result["cross_validation_on_training_split"][name] = score(train_labels, predicted)
-    predicted = cross_val_predict(
-        make_pipeline("O2_linear_svc"), train_text, shuffled, groups=train_groups, cv=folds
+        return score(labels, predicted)
+
+    result = {name: cross_validate(name, train_labels) for name in ["majority", *MODELS]}
+    result["O2_with_shuffled_labels"] = cross_validate("O2_linear_svc", shuffled)
+    return {"cross_validation_on_training_split": result}
+
+
+def reply_check(text, labels, train, test):
+    """Does O2 depend on texts that look like email reply threads?
+
+    Added after the main results were known, as a check on RAI2. It is not a
+    selection criterion.
+    """
+    marked = text.str.contains(REPLY_MARKER).to_numpy()
+    clean_train, clean_test = train[~marked[train]], test[~marked[test]]
+    trained_on_all = make_pipeline("O2_linear_svc").fit(text.iloc[train], labels.iloc[train])
+    trained_on_clean = make_pipeline("O2_linear_svc").fit(
+        text.iloc[clean_train], labels.iloc[clean_train]
     )
-    result["cross_validation_on_training_split"]["O2_with_shuffled_labels"] = score(
-        shuffled, predicted
-    )
-    result["subject_vs_label_chi_squared"] = {
-        "statistic": round(float(chi2), 2),
-        "degrees_of_freedom": int(dof),
-        "p_value": round(float(p_value), 4),
+
+    def measure(model, rows):
+        return {
+            "n": len(rows),
+            "majority_accuracy": round(float(labels.iloc[rows].value_counts(normalize=True).max()), 4),
+            **score(labels.iloc[rows], model.predict(text.iloc[rows])),
+        }
+
+    return {
+        "marker": REPLY_MARKER,
+        "marked_rows": int(marked.sum()),
+        "marked_test_rows": measure(trained_on_all, test[marked[test]]),
+        "unmarked_test_rows": measure(trained_on_all, clean_test),
+        "trained_and_tested_without_marked_rows": measure(trained_on_clean, clean_test),
     }
-    return result
 
 
 def main():
     frame = load_prepared()
     text, labels = make_text(frame), frame[cfg.TARGET]
-    groups = near_duplicate_groups(frame[cfg.DESCRIPTION])
+    groups = near_duplicate_groups(frame[cfg.TEXT])
     train, test = split(frame, groups)
 
     results = {
@@ -138,10 +156,12 @@ def main():
         )
 
     results["label_signal"] = label_signal(
-        frame, text.iloc[train], labels.iloc[train].to_numpy(), groups[train]
+        text.iloc[train], labels.iloc[train].to_numpy(), groups[train]
     )
+    results["reply_check"] = reply_check(text, labels, train, test)
     results["conclusion"] = (
-        "At least one model beats the majority-class baseline."
+        "Beats the majority-class baseline: "
+        + ", ".join(name for name, ok in above_chance.items() if ok)
         if any(above_chance.values())
         else "Neither model beats the majority-class baseline; no model is recommended."
     )
@@ -150,6 +170,7 @@ def main():
     for name, metrics in results["held_out_test"].items():
         print(f"{name:20} accuracy={metrics['accuracy']} macro_f1={metrics['macro_f1']}")
     print(json.dumps(results["label_signal"], indent=2))
+    print(json.dumps(results["reply_check"], indent=2))
     print(results["conclusion"])
 
 

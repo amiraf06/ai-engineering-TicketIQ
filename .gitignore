@@ -1,4 +1,4 @@
-# All ticket tables stay local, including the raw Kaggle source (it has name and email columns).
+# All ticket tables stay local, including the raw Kaggle source (some personal names remain in the text).
 data/**/*.csv
 
 # Fitted models contain vocabulary taken from ticket text.

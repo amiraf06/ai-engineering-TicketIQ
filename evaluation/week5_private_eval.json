@@ -3,160 +3,150 @@
     "id": "E01",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Billing inquiry",
+    "category": "Access",
     "difficulty_or_risk": "ordinary",
-    "input_reference": "synthetic_ticket_01",
+    "input_reference": "synthetic_ticket_v2_01",
     "features": {
-      "subject": "Question about my March invoice",
-      "description": "My March invoice shows a charge of 49.90, but my plan is listed at 39.90. Could you explain what the extra 10.00 is for and confirm the amount I will be billed next month?"
+      "text": "Hello, I am locked out of my Confluence account after three failed sign-in attempts. Please reset my password so that I can log in again today."
     },
-    "ground_truth": "Billing inquiry",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. States a billing question directly.",
+    "ground_truth": "Access",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. States an access problem directly.",
     "metric": "accuracy"
   },
   {
     "id": "E02",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Billing inquiry",
-    "difficulty_or_risk": "ambiguous",
-    "input_reference": "synthetic_ticket_02",
+    "category": "Administrative rights",
+    "difficulty_or_risk": "ordinary",
+    "input_reference": "synthetic_ticket_v2_02",
     "features": {
-      "subject": "Charged after changing plan",
-      "description": "I moved from the Premium plan to the Basic plan on the 3rd, but the payment taken on the 5th was still the Premium price. I am not asking for the money back yet. I only need to know which billing period this payment covers."
+      "text": "Hi, I need to install Docker on my work laptop, but Windows asks for an administrator password. Please give me temporary local admin rights so that I can complete the installation."
     },
-    "ground_truth": "Billing inquiry",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Mentions money back, but asks for an explanation of a payment.",
+    "ground_truth": "Administrative rights",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Asks for admin rights directly.",
     "metric": "accuracy"
   },
   {
     "id": "E03",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Cancellation request",
+    "category": "HR Support",
     "difficulty_or_risk": "ordinary",
-    "input_reference": "synthetic_ticket_03",
+    "input_reference": "synthetic_ticket_v2_03",
     "features": {
-      "subject": "End my subscription",
-      "description": "Please cancel my cloud storage subscription at the end of this month. I no longer need it, and I do not want it to renew automatically."
+      "text": "Hello, a new analyst joins our team on Monday. I have attached the completed new starter form. Please process it and confirm the start date."
     },
-    "ground_truth": "Cancellation request",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. States a cancellation directly.",
+    "ground_truth": "HR Support",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Asks for a new starter form to be processed.",
     "metric": "accuracy"
   },
   {
     "id": "E04",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Cancellation request",
+    "category": "HR Support",
     "difficulty_or_risk": "ambiguous",
-    "input_reference": "synthetic_ticket_04",
+    "input_reference": "synthetic_ticket_v2_04",
     "features": {
-      "subject": "App keeps crashing",
-      "description": "The desktop app has crashed every day this week and I have already tried the support steps. I do not want more troubleshooting. Please close my plan and confirm the date it ends."
+      "text": "The system shows an error every time I submit my annual leave for next week. The dates are still missing from my leave balance. Please correct my leave record."
     },
-    "ground_truth": "Cancellation request",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Describes a fault, but asks for the plan to end.",
+    "ground_truth": "HR Support",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Describes a system error, but asks for a leave record to be corrected.",
     "metric": "accuracy"
   },
   {
     "id": "E05",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Product inquiry",
+    "category": "Hardware",
     "difficulty_or_risk": "ordinary",
-    "input_reference": "synthetic_ticket_05",
+    "input_reference": "synthetic_ticket_v2_05",
     "features": {
-      "subject": "Does the docking station support two monitors?",
-      "description": "I am thinking of buying the USB-C docking station. Can it run two external monitors at 1440p, and does it work with both Windows and macOS laptops?"
+      "text": "My laptop screen flickers and then goes black when I connect it to the docking station. Please check the laptop or send me a replacement."
     },
-    "ground_truth": "Product inquiry",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Asks about features before buying.",
+    "ground_truth": "Hardware",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Reports a device fault directly.",
     "metric": "accuracy"
   },
   {
     "id": "E06",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Product inquiry",
+    "category": "Hardware",
     "difficulty_or_risk": "edge",
-    "input_reference": "synthetic_ticket_06",
+    "input_reference": "synthetic_ticket_v2_06",
     "features": {
-      "subject": "headset q",
-      "description": "hi does the wireles headset work w/ a ps5 or only pc? thx"
+      "text": "headset mic not workin since this mornin, pls help"
     },
-    "ground_truth": "Product inquiry",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Very short, informal text with a spelling mistake.",
+    "ground_truth": "Hardware",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Very short, informal text with spelling mistakes.",
     "metric": "accuracy"
   },
   {
     "id": "E07",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Refund request",
+    "category": "Internal Project",
     "difficulty_or_risk": "ordinary",
-    "input_reference": "synthetic_ticket_07",
+    "input_reference": "synthetic_ticket_v2_07",
     "features": {
-      "subject": "Refund for returned keyboard",
-      "description": "I returned the keyboard on 4 May and your warehouse confirmed that it arrived. Please refund the 75.00 I paid to my original card."
+      "text": "Please create a new project code for the website redesign. The setup form is attached, and the project starts on 1 March with Finance as the client."
     },
-    "ground_truth": "Refund request",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. States a refund directly.",
+    "ground_truth": "Internal Project",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Asks for a project code directly.",
     "metric": "accuracy"
   },
   {
     "id": "E08",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Refund request",
-    "difficulty_or_risk": "ambiguous",
-    "input_reference": "synthetic_ticket_08",
+    "category": "Miscellaneous",
+    "difficulty_or_risk": "edge",
+    "input_reference": "synthetic_ticket_v2_08",
     "features": {
-      "subject": "Laptop will not turn on",
-      "description": "The laptop I bought two weeks ago has never powered on, even with a second charger. I do not want a repair or a replacement. I would like my money returned."
+      "text": "Please add two colleagues to the marketing mailing list and remove one person who has changed teams. The list owner has already approved this change."
     },
-    "ground_truth": "Refund request",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Describes a fault, but asks for money back.",
+    "ground_truth": "Miscellaneous",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Fits no specific category, so it belongs to the residual one.",
     "metric": "accuracy"
   },
   {
     "id": "E09",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Technical issue",
-    "difficulty_or_risk": "ordinary",
-    "input_reference": "synthetic_ticket_09",
+    "category": "Purchase",
+    "difficulty_or_risk": "ambiguous",
+    "input_reference": "synthetic_ticket_v2_09",
     "features": {
-      "subject": "Cannot connect to the office VPN",
-      "description": "Since this morning the VPN client stops at 'connecting' and then shows a timeout error. My internet works normally and restarting the laptop did not help. Please help me get connected."
+      "text": "The ten monitors we ordered last week have arrived. Please record the goods receipt against the purchase order so that the supplier can be paid."
     },
-    "ground_truth": "Technical issue",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. States a fault directly.",
+    "ground_truth": "Purchase",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Mentions devices, but asks for a purchase order to be updated.",
     "metric": "accuracy"
   },
   {
     "id": "E10",
     "requirement_id": "FR1/FR6",
     "item_type": "classification",
-    "category": "Technical issue",
-    "difficulty_or_risk": "edge",
-    "input_reference": "synthetic_ticket_10",
+    "category": "Storage",
+    "difficulty_or_risk": "ordinary",
+    "input_reference": "synthetic_ticket_v2_10",
     "features": {
-      "subject": "Payment page freezes",
-      "description": "The payment page freezes when I press Submit, in two different browsers. No money has been taken. Please fix the page so that I can complete my order."
+      "text": "Our shared folder for the audit team is full and we cannot save new files. Please increase the storage space by 50 GB."
     },
-    "ground_truth": "Technical issue",
-    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not independently reviewed",
-    "scoring_note": "1 if the predicted label is identical, else 0. Payment wording could mislead a keyword model, but a fault must be fixed.",
+    "ground_truth": "Storage",
+    "ground_truth_source": "AI-drafted label from the category definitions in evaluation/week5_protocol.json; not yet reviewed by the project owner",
+    "scoring_note": "1 if the predicted label is identical, else 0. Asks for storage space directly.",
     "metric": "accuracy"
   }
 ]
