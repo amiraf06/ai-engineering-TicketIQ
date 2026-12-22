@@ -1,6 +1,6 @@
 # TicketIQ: Model Selection Decision Record (MSDR)
 
-**Version:** 2.0 | **Date:** 23 December 2026 | **Owner:** Amir Asyraaf | **Independent reviewer:** none
+**Version:** 2.1 | **Date:** 23 December 2026 | **Owner:** Amir Asyraaf | **Independent reviewer:** none
 
 **Decision: HOLD.** No model is accepted. Candidate C, a DeBERTa zero-shot classifier, is the lead for further investigation. It scored 8 of 10 on the synthetic tickets, but no candidate beat the majority-class baseline on held-out data.
 
@@ -18,7 +18,7 @@ TicketIQ suggests one category for a support ticket, and a human agent reviews t
 | Topic 4 gate | **GO WITH CONDITIONS.** See [week4_data_quality_report.md](week4_data_quality_report.md) |
 | Permitted scope | Local evaluation only. Results must not be used to claim help-desk performance |
 
-**One Topic 4 condition is unresolved.** The raw CSV, which has name and email columns, is no longer tracked, but older public commits still contain it. A clean-up was rehearsed on a clone and has not been applied to the real repository. The evaluation used only the prepared table, which has no name or email column.
+**The privacy condition is met for the public branch, with a residual risk.** The raw CSV has name and email columns. It was removed from tracking and from every commit on the public branch on 23 December 2026, and a fresh clone confirmed this. Existing clones, and commits cached by GitHub, may still hold the old data. On the same date, an old commit still opened by direct link (Observed). The next action is a removal request to GitHub Support. The evaluation used only the prepared table, which has no name or email column.
 
 **The dataset condition is closed with a limitation.** The owner keeps the dataset although its labels show no detectable association with the ticket subject. See [dataset_validity_report.md](dataset_validity_report.md).
 
@@ -180,7 +180,7 @@ The smallest useful intervention is to fix the evaluation data before changing a
 | C passes H4, H5 and H6 on checked labels | Propose changes to FR2, FR4 and ADR 2 for approval, then select |
 | p90 latency of C exceeds 1 second on the target machine | Test a smaller model or a faster runtime |
 | The prepared table, model revision or licence changes | Stop, verify the source again and issue a new version |
-| The Git history clean-up is completed and verified | Update the Topic 4 condition and this record |
+| GitHub confirms that cached copies of the old commits are removed | Update the residual risk in this record |
 | Anyone proposes real help-desk use | Refuse until a model passes on genuine, checked tickets |
 
 ## 10. Decision version
@@ -189,5 +189,6 @@ The smallest useful intervention is to fix the evaluation data before changing a
 |---|---|---|
 | 0.1 and 1.0 (drafts, not published) | 23 December 2026 | Decision HOLD. Tested A and B on ten dataset tickets. Listed `facebook/bart-large-mnli` as candidate C but did not test it |
 | **2.0** | 23 December 2026 | Decision remains HOLD. Candidate C changed from bart-large-mnli to DeBERTa, which has a smaller download and a higher score on its model card. Ten synthetic tickets replaced the dataset tickets. All three candidates were tested on both sets |
+| **2.1** | 23 December 2026 | Records the cleaned public branch history and the residual risk. No result, threshold or decision changed |
 
 **Tested versions:** scikit-learn 1.6.1, PyTorch 2.8.0 (CPU), Transformers 4.57.6, and C at revision `bddf8c54`. **AI assistance:** an AI assistant drafted the tickets, labels, code and this record. **Review:** the ten tickets and labels were reviewed by the project owner after the run, not independently reviewed.

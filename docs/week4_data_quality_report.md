@@ -130,8 +130,8 @@ The report above is unchanged, as the record of the 18 November audit. This adde
 | Email exposure (V2) | The `Customer Email` column uses only `example.*` domains, but raw descriptions contain 80 email patterns, some at public domains such as `gmail.com`. Whether they belong to real people is not verified |
 | Requirement traced by V2 | RAI1 covers model inputs and public output examples, not every repository file. V2 is an additional repository privacy check. RAI1 itself is met: no name or email column is a model input |
 | Rights (Section 6) | Rechecked. Kaggle's dataset metadata lists "CC0: Public Domain", Version 1, last updated 2 June 2023. This is the uploader's declaration |
-| Git history (Section 6, Appendix) | The repository has 99 commits, not one, and `2a55aea` is not among them. The amend-and-force-push steps would not remove the data |
-| Raw file | It was restored to the repository after this report. The owner first decided to keep it there, then **reversed that decision on 23 December 2026**. The file is no longer tracked and is kept only locally. Older commits still contain it, with the source's `Customer Name` and `Customer Email` columns, until the Git history is cleaned. The V2 finding therefore stays **unresolved** |
+| Git history (Section 6, Appendix) | The repository had 99 commits when this was checked, not one, and `2a55aea` is not among them. The amend-and-force-push steps would not remove the data |
+| Raw file | It was restored to the repository after this report. The owner first decided to keep it there, then **reversed that decision on 23 December 2026**. The file is no longer tracked and is kept only locally. It was also removed from the public branch history on that date, and a fresh clone from GitHub confirmed this. Existing clones, and commits cached by GitHub, may still hold the old data. The V2 finding is therefore **resolved for the public branch**, with that residual risk |
 | Artefact mismatch (V1) | Resolved. One pipeline now produces the 8,240-row table, and its hash matches both manifests |
 
 ### New finding 1: labels do not match the ticket content
@@ -183,12 +183,12 @@ The report proposed removing or neutralising placeholders before TF-IDF. **This 
 
 | Mitigation | Status on 23 December 2026 |
 |---|---|
-| 1. Reconcile the artefacts | **Partly resolved.** The prepared table and manifests match. The raw CSV and the outdated `ticketiq_dataset.csv` are no longer tracked. Removing both from the public Git history is **unresolved** until the cleaned history is published |
+| 1. Reconcile the artefacts | **Closed for the public branch.** The prepared table and manifests match. The raw CSV and the outdated `ticketiq_dataset.csv` were removed from tracking and from the public branch history. Existing clones, and commits cached by GitHub, may still hold the old data. |
 | 2. Resolve the dataset question | Closed. The owner chose option (c): keep the source and accept the limitation |
 
 **Plan required by option (c):** before anyone claims help-desk performance, the models must be tested on genuine tickets with independently checked labels. That is future work, outside this project's scope.
 
-**Effect on the quality gate:** the decision remains **GO WITH CONDITIONS**. The Accuracy rating of Fail applies to label validity. It limits what the results can show, but does not stop the experiment from being run and reported: the prepared table is complete, free of exact duplicates and reproducible. One original mitigation is still open: removing the ticket files from the public Git history. In addition, these conditions now apply:
+**Effect on the quality gate:** the decision remains **GO WITH CONDITIONS**. The Accuracy rating of Fail applies to label validity. It limits what the results can show, but does not stop the experiment from being run and reported: the prepared table is complete, free of exact duplicates and reproducible. The original mitigations are closed, with one residual risk: existing clones, and commits cached by GitHub, may still hold the old data. These conditions now apply:
 
 1. The data may be used only for the documented model experiment, with the label finding reported alongside the results.
 2. It must not be used to claim successful ticket classification without held-out evidence that a model beats the majority-class baseline.

@@ -174,7 +174,7 @@ One command, `python -m ticketiq.prepare`, produces one prepared table and two m
 | Part B, `data/processed/prepared_table.csv` | Emails as `[REDACTED_EMAIL]`; every phone-pattern match, whatever its length | UTF-8 with BOM | 2,717,969 | `45c80b20f6f492e7893576f55934d512bb102b1ae7b197b8ba593dc59289880e` |
 | Part C, `data/pipeline_v1/tabular/prepared_table.csv` | Emails only, as `[EMAIL_REDACTED]` | UTF-8 | 2,717,658 | `0b812b7c3d4cd126b66f06c703c30bafa06eedbca13b7ee3ce59c3a1d8b278ba` |
 
-Neither CSV was committed, but both hashes were reproduced from the raw source on 23 December 2026 using these settings, so both records are genuine. Their original manifests remain in Git history at commit `b2f01aa`. Both outputs are replaced by the single table above, which redacts emails and phone-like patterns of 8 to 15 digits.
+Neither CSV was committed, but both hashes were reproduced from the raw source on 23 December 2026 using these settings, so both records are genuine. Their original manifests remain in Git history at commit `6b65dd1`. Both outputs are replaced by the single table above, which redacts emails and phone-like patterns of 8 to 15 digits.
 
 `python -m ticketiq.prepare --check` rebuilds the table in memory and stops with an error if the source, table or manifest disagree. This shows the output is repeatable in the same environment. It does not establish data quality.
 

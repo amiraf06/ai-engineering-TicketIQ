@@ -60,7 +60,7 @@ No candidate passed every mandatory check, so no model is accepted. A local zero
 
 **Unresolved actions:**
 
-1. Remove the raw CSV, `ticketiq_dataset.csv` and student matric numbers from the public Git history. This was rehearsed on a clone only.
+1. Ask GitHub Support to remove cached copies of the old commits. The public branch history was cleaned on 23 December 2026: the raw CSV, `ticketiq_dataset.csv` and student matric numbers are gone from every commit on `main`. Existing clones, and commits cached by GitHub, may still hold the old data.
 2. Get independent labels for a sample of tickets, then rerun all candidates.
 3. Get an independent review of the ten synthetic tickets. They were drafted by an AI assistant and reviewed by the project owner after the run, not independently reviewed.
 
@@ -152,7 +152,7 @@ Ticket subject and initial description are the model inputs. `Ticket Type` is th
 
 Customer names, emails and all other unused columns are excluded from the model input. Emails and phone-like numbers in the text are redacted, although this does not guarantee anonymisation.
 
-Neither the raw file nor the prepared table is tracked in Git. The raw file contains customer name and email columns, so it was removed from tracking on 23 December 2026. **Unresolved:** older commits still contain it until the Git history is cleaned.
+Neither the raw file nor the prepared table is tracked in Git. The raw file contains customer name and email columns, so it was removed from tracking and from the public branch history on 23 December 2026. Existing clones, and commits cached by GitHub, may still hold the old data.
 
 ## 9. Responsible AI and Data Integrity
 
