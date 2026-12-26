@@ -1,0 +1,24 @@
+{
+  "version": "policy-v1",
+  "allowed_fields": [
+    "text"
+  ],
+  "max_characters": 8000,
+  "min_known_word_share": 0.5,
+  "repetition": {
+    "min_words": 10,
+    "max_single_word_share": 0.5
+  },
+  "transform": "Redact emails and phone-like numbers with ticketiq.prepare.clean_text, then check again",
+  "missing_or_conflicting_data": "Refuse. Nothing is filled in or guessed",
+  "source_and_trust": "Ticket text typed by a user is untrusted until every check passes",
+  "limits_measured_on": "Training split of data/processed/prepared_table.csv, sha256 c027d4fbee2b486897c4b8f042dfb1d5a5a9a7b327147828469964136958d232",
+  "requirements": [
+    "FR1",
+    "FR2",
+    "FR6",
+    "NFR4",
+    "RAI1",
+    "RAI2"
+  ]
+}

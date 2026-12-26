@@ -1,0 +1,79 @@
+{
+  "config_id": "v2_flag_low_margin",
+  "tickets": 9190,
+  "actions": {
+    "ALLOW": 9184,
+    "REVIEW": 6
+  },
+  "stopped_by": {
+    "repetitive_text": 6
+  },
+  "correct": 7788,
+  "topic5_correct": 7790,
+  "flagged_share": 0.1182,
+  "accuracy_unflagged": 0.898,
+  "accuracy_flagged": 0.4751,
+  "share_of_errors_flagged": 0.4083,
+  "service_latency_ms": {
+    "median": 0.493,
+    "p90": 0.655
+  },
+  "per_category": {
+    "Access": {
+      "tickets": 1464,
+      "flagged_share": 0.1038,
+      "recall_all": 0.8641,
+      "recall_unflagged": 0.9162,
+      "recall_flagged": 0.4145
+    },
+    "Administrative rights": {
+      "tickets": 325,
+      "flagged_share": 0.1231,
+      "recall_all": 0.7169,
+      "recall_unflagged": 0.7649,
+      "recall_flagged": 0.375
+    },
+    "HR Support": {
+      "tickets": 2047,
+      "flagged_share": 0.1143,
+      "recall_all": 0.851,
+      "recall_unflagged": 0.8963,
+      "recall_flagged": 0.5
+    },
+    "Hardware": {
+      "tickets": 2763,
+      "flagged_share": 0.1194,
+      "recall_all": 0.873,
+      "recall_unflagged": 0.9244,
+      "recall_flagged": 0.4939
+    },
+    "Internal Project": {
+      "tickets": 423,
+      "flagged_share": 0.1418,
+      "recall_all": 0.818,
+      "recall_unflagged": 0.8871,
+      "recall_flagged": 0.4
+    },
+    "Miscellaneous": {
+      "tickets": 1320,
+      "flagged_share": 0.1424,
+      "recall_all": 0.8076,
+      "recall_unflagged": 0.8578,
+      "recall_flagged": 0.5053
+    },
+    "Purchase": {
+      "tickets": 286,
+      "flagged_share": 0.1154,
+      "recall_all": 0.8077,
+      "recall_unflagged": 0.8617,
+      "recall_flagged": 0.3939
+    },
+    "Storage": {
+      "tickets": 562,
+      "flagged_share": 0.0872,
+      "recall_all": 0.8772,
+      "recall_unflagged": 0.9103,
+      "recall_flagged": 0.5306
+    }
+  }
+}

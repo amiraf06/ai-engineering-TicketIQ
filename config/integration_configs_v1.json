@@ -1,0 +1,38 @@
+{
+  "version": "configs-v1",
+  "promoted_config_id": "v2_flag_low_margin",
+  "model": {
+    "id": "TF-IDF + LinearSVC (scikit-learn 1.6.1, random_state=42)",
+    "file": "models/O2_linear_svc.joblib",
+    "sha256": "7bae36cdb4fbb85913c18007e44a37386d0c13bc09df973fa2ecb0b746da2ac4"
+  },
+  "configs": [
+    {
+      "id": "v1_always_suggest",
+      "low_margin_action": "none",
+      "margin_threshold": 0.0
+    },
+    {
+      "id": "v2_flag_low_margin",
+      "low_margin_action": "flag",
+      "margin_threshold": 0.31
+    },
+    {
+      "id": "v3_withhold_low_margin",
+      "low_margin_action": "withhold",
+      "margin_threshold": 0.31
+    }
+  ],
+  "threshold_basis": {
+    "rule": "smallest score gap at which unflagged training tickets reach 90% out-of-fold accuracy, with at most 25% flagged",
+    "training_tickets": 38647,
+    "flagged_share": 0.1244,
+    "accuracy_unflagged": 0.9002,
+    "accuracy_flagged": 0.4839,
+    "unflagged_wrong": {
+      "v1_always_suggest": 5858,
+      "v2_flag_low_margin": 3376,
+      "v3_withhold_low_margin": 3376
+    }
+  }
+}

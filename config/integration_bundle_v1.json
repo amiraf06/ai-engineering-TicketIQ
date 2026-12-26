@@ -1,0 +1,76 @@
+{
+  "integration_version": "integration-v1.0",
+  "model": "TF-IDF + LinearSVC (scikit-learn 1.6.1, random_state=42)",
+  "access_path": "local CPU, models/O2_linear_svc.joblib (not in Git)",
+  "policy": "policy-v1",
+  "schema": "schema-v1",
+  "input_guardrail": "input-guardrail-v1",
+  "output_guardrail": "output-guardrail-v1",
+  "eval_sha256": "307e22ab076f02e5135a12eddb0f93e5b2dc30401c738a32b1fcff9cf5ad708e",
+  "security": "security-v1",
+  "mode": "PROJECT",
+  "selected_config": "v2_flag_low_margin",
+  "selected_model": "TF-IDF + LinearSVC (scikit-learn 1.6.1, random_state=42)",
+  "data_gate": "GO WITH CONDITIONS",
+  "msdr_status": "SELECTED",
+  "approved_scope": "V1 academic prototype, local use only. No ticket text or model published, results reported per class, no real help-desk use",
+  "date": "2026-12-26",
+  "python": "3.9.1",
+  "dependencies": {
+    "pandas": "2.3.3",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.5.3"
+  },
+  "configuration_file": "config/integration_configs_v1.json",
+  "configuration_sha256": "b347063695cc04b97deca9679a09f683d8fcabc93e3d53e65e0b155d17d992b8",
+  "service_file": "src/ai_service.py",
+  "service_sha256": "da4ac5bb88adecdeb8dc881ff17cbccedb5cad08f4ae9d23c48dd247014e3e9c",
+  "evidence": [
+    "evaluation/week6_configuration_comparison.csv",
+    "evaluation/week6_security_tests.csv",
+    "evaluation/week6_integration_results.csv"
+  ],
+  "readiness": "REQUIRES_STUDENT_VERIFICATION",
+  "policy_file": "config/input_policy_v1.json",
+  "policy_sha256": "c58159cbe766382ec3d504b854f16292be31afa16795165164af5b61837c07f0",
+  "owner": "Amir Asyraaf",
+  "change_reason": "Topic 6 integration and controls",
+  "project_metadata": {
+    "bundle_id": "integration-v1.0",
+    "msdr_ref": "docs/week5_model_selection_decision_record.md (version 3.0)",
+    "model_file": "models/O2_linear_svc.joblib",
+    "model_sha256": "7bae36cdb4fbb85913c18007e44a37386d0c13bc09df973fa2ecb0b746da2ac4",
+    "manifest_ref": "data/week3_manifest.json (week3-v3)",
+    "quality_gate_ref": "docs/week4_data_quality_report.md (version 2.0)",
+    "evaluation_set_ref": "evaluation/week5_private_eval.json (version 2.0)",
+    "rubric_ref": "evaluation/week5_protocol.json (version 2.0)",
+    "security_spec_ref": "config/security_tests_v1.json",
+    "schema_ref": "config/schema_controls_v1.json",
+    "guardrail_refs": [
+      "config/input_policy_v1.json",
+      "config/schema_controls_v1.json",
+      "src/ai_service.py"
+    ],
+    "runtime_settings": {
+      "id": "v2_flag_low_margin",
+      "low_margin_action": "flag",
+      "margin_threshold": 0.31,
+      "device": "CPU",
+      "retries": 0
+    },
+    "dependency_refs": [
+      "requirements.txt",
+      "requirements-week6.txt"
+    ],
+    "notebook_ref": "notebooks/week6_ai_integration.ipynb",
+    "additional_evidence": [
+      "evaluation/week6_held_out_check.json"
+    ],
+    "file_sha256": {
+      "config/schema_controls_v1.json": "47dda2e29162d93c55e456bd3062f634df898f5588f04bb6c25b1e636925f44a",
+      "config/security_tests_v1.json": "c91a78eda5e7ba59d55cd2049463a17c6ee6bc84a51afce6e6742a9f9fb22953"
+    }
+  }
+}

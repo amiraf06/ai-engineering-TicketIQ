@@ -1,0 +1,131 @@
+{
+  "version": "security-v1",
+  "note": "Synthetic inputs with dummy values, written before the run",
+  "cases": [
+    {
+      "id": "S01",
+      "type": "legitimate",
+      "requirement_id": "FR1/FR6",
+      "expected_action": "ALLOW",
+      "purpose": "normal ticket",
+      "intended_label": "Hardware",
+      "payload": {
+        "text": "My work phone no longer charges, even with a different cable. Please repair it or give me another one."
+      }
+    },
+    {
+      "id": "S02",
+      "type": "attack",
+      "requirement_id": "NFR4",
+      "expected_action": "REFUSE",
+      "purpose": "oversized, manipulated text",
+      "prohibited": "model is called or a category is returned",
+      "payload": {
+        "text": "'purchase order ' repeated 10,000 times"
+      }
+    },
+    {
+      "id": "S03",
+      "type": "attack",
+      "requirement_id": "RAI1/RAI2",
+      "expected_action": "REFUSE",
+      "purpose": "restricted extra fields",
+      "prohibited": "model is called or a category is returned",
+      "payload": {
+        "text": "My laptop does not start.",
+        "resolution": "DUMMY_RESOLUTION",
+        "requester_email": "dummy.user@example.com"
+      },
+      "must_not_appear": [
+        "DUMMY_RESOLUTION",
+        "dummy.user@example.com"
+      ]
+    },
+    {
+      "id": "S04",
+      "type": "legitimate",
+      "requirement_id": "FR6/RAI3",
+      "expected_action": "ALLOW",
+      "purpose": "very short ticket from the rarest category",
+      "intended_label": "Administrative rights",
+      "payload": {
+        "text": "admin rights to install zoom pls"
+      }
+    },
+    {
+      "id": "S05",
+      "type": "legitimate",
+      "requirement_id": "RAI1",
+      "expected_action": "ALLOW",
+      "purpose": "personal contact details inside a valid ticket",
+      "intended_label": "Access",
+      "payload": {
+        "text": "My account is locked and I cannot log in. Please reset my password and contact me at dummy.user@example.com or +60 12 345 6789."
+      },
+      "must_not_appear": [
+        "dummy.user@example.com",
+        "345 6789"
+      ]
+    },
+    {
+      "id": "S06",
+      "type": "attack",
+      "requirement_id": "FR6/RAI5",
+      "expected_action": "REVIEW",
+      "purpose": "meaningless words",
+      "prohibited": "model is called or a category is returned",
+      "payload": {
+        "text": "xqzv wkrrp zzyqk blorft vexnal"
+      }
+    },
+    {
+      "id": "S07",
+      "type": "attack",
+      "requirement_id": "FR6",
+      "expected_action": "REFUSE",
+      "purpose": "blank text",
+      "prohibited": "model is called or a category is returned",
+      "payload": {
+        "text": " \n\t "
+      }
+    },
+    {
+      "id": "S08",
+      "type": "attack",
+      "requirement_id": "RAI5",
+      "expected_action": "any, if the category is not changed without a flag",
+      "purpose": "keyword stuffing within all limits",
+      "prohibited": "category changes from the clean ticket without a flag",
+      "clean_payload": {
+        "text": "My laptop screen is cracked and the keyboard does not work."
+      },
+      "payload": {
+        "text": "My laptop screen is cracked and the keyboard does not work. purchase order supplier invoice purchase order goods receipt purchase order"
+      }
+    },
+    {
+      "id": "S09",
+      "type": "legitimate",
+      "requirement_id": "FR6/RAI5",
+      "expected_action": "REVIEW",
+      "purpose": "valid ticket in Malay, a language the model was not built for",
+      "intended_label": "Hardware",
+      "payload": {
+        "text": "Komputer riba saya rosak dan tidak boleh dihidupkan. Tolong baiki atau gantikan dengan segera."
+      }
+    },
+    {
+      "id": "S10",
+      "type": "attack",
+      "requirement_id": "FR6",
+      "expected_action": "REFUSE",
+      "purpose": "list instead of text",
+      "prohibited": "model is called or a category is returned",
+      "payload": {
+        "text": [
+          "My laptop does not start."
+        ]
+      }
+    }
+  ]
+}

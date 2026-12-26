@@ -1,0 +1,32 @@
+{
+  "version": "schema-v1",
+  "model_output": {
+    "predicted_label": "one of labels",
+    "decision_margin": "finite number, 0 or more"
+  },
+  "result_fields": {
+    "predicted_label": "string, one of labels",
+    "needs_review": "true if the score gap is low, so the agent should check this ticket first",
+    "decision_margin": "gap between the two highest SVM scores; for logs only, not a probability",
+    "warnings": "list of fixed strings, may be empty",
+    "notice": "fixed human-review notice (RAI5)"
+  },
+  "labels": [
+    "Access",
+    "Administrative rights",
+    "HR Support",
+    "Hardware",
+    "Internal Project",
+    "Miscellaneous",
+    "Purchase",
+    "Storage"
+  ],
+  "on_invalid_output": "REVIEW with no result. No retry, because the model always gives the same answer for the same text",
+  "warnings": {
+    "low_gap": "The two best categories scored almost the same. Check this one first.",
+    "hardware": "Administrative rights requests are sometimes suggested as Hardware. Check whether the user asks for admin rights or software.",
+    "redacted": "An email address or phone number was removed before classification."
+  },
+  "input_guardrail": "input-guardrail-v1",
+  "output_guardrail": "output-guardrail-v1"
+}

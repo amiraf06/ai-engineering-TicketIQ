@@ -3,7 +3,7 @@
 
 **Project Domain:** IT Support / IT Service Management (ITSM)  
 **Project Type:** AI Engineering Prototype  
-**Status:** Weeks 1 to 5 complete. Selected model: **TF-IDF + LinearSVC**, for the V1 academic prototype only
+**Status:** Weeks 1 to 6 complete. Selected model: **TF-IDF + LinearSVC**, integrated as a local service for the V1 academic prototype only
 
 ## 1. Project Overview
 
@@ -66,6 +66,19 @@ On the full test set of 9,190 tickets, A reaches 73.3% and B reaches 84.8%. Thes
 2. Get independent labels for a sample of dataset tickets.
 3. Ask GitHub Support to remove cached copies of old commits. The old raw file and student matric numbers were removed from the public branch history on 23 December 2026, but existing clones, and commits cached by GitHub, may still hold them.
 
+### Topic 6: AI integration
+
+The selected model now runs inside a reusable service that checks the input, redacts contact details, validates the output and flags doubtful suggestions.
+
+- **Model and configuration:** TF-IDF + LinearSVC with `v2_flag_low_margin`. The category is always shown, and it is flagged if the two best scores are close
+- **Service:** [src/ai_service.py](src/ai_service.py), built and tested in the [notebook](notebooks/week6_ai_integration.ipynb)
+- **Report:** [Markdown](docs/week6_integration_report.md)
+- **Evidence:** [three configurations](evaluation/week6_configuration_comparison.csv), [security tests](evaluation/week6_security_tests.csv), [integrated results](evaluation/week6_integration_results.csv), [held-out check](evaluation/week6_held_out_check.json) and [version bundle](config/integration_bundle_v1.json)
+- **Status:** 9 of 10 Topic 5 tickets correct, the same as before integration. These tickets are now development evidence, because they were used to rule out one configuration. 9 of 10 security cases passed
+- **Limitations:** adding keywords from another category can change the suggestion without a flag. This was shown for purchase (case S08), access and storage words. The flag finds only 40.8% of wrong suggestions on held-out tickets. Names are not redacted. Tickets in other languages are handled inconsistently: some go to review and others get an unflagged suggestion
+- **AI assistance:** Claude Code (Anthropic, model Claude Opus 5.6, high effort) was the primary AI tool. It drafted the work, chose the configuration and threshold, and ran the experiments, following Amir Asyraaf's instructions. ChatGPT (OpenAI, model GPT-6) was used only for prompting and advice. Section 8 of the report gives the full details
+- **Next milestone:** a simple local screen that calls the service and shows the category, flag, warnings and review notice
+
 ## Preparing the Data
 
 Tested with Python 3.9.1 on Windows.
@@ -80,6 +93,7 @@ Tested with Python 3.9.1 on Windows.
 | Verify data and hashes | `python -m ticketiq.prepare --check` |
 | Run the tests | `python -m unittest discover tests` |
 | Train and compare A and B | `python -m ticketiq.evaluate` |
+| Run the Topic 6 integration (about 1 minute; needs the trained models) | `pip install -r requirements-week6.txt`, then `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/week6_ai_integration.ipynb` |
 | Run the Topic 5 evaluation (about 10 minutes on a CPU) | `pip install -r requirements-week5.txt`, then `python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/week5_model_selection.ipynb` |
 
 ## 5. Proposed V1 Workflow
@@ -181,7 +195,7 @@ See the [data inventory](docs/week3_data_inventory.md) and the [data quality rep
 | W3 | Download and inspect the candidate dataset; verify fields and reuse conditions. | Dataset audit notes, manifest, and preparation workflow. | Completed |
 | W4 | Clean data, inspect labels and class distribution, and check duplicates and leakage risks. | Prepared dataset and cleaning decisions. | Completed; repeated on 23 December 2026 for the new dataset |
 | W5 | Implement the baseline TF-IDF + Multinomial Naive Bayes pipeline. | O1 baseline experiment and model selection record. | Completed; LinearSVC selected for V1 |
-| W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | First experiment completed in W5 |
+| W6 | Implement the TF-IDF + LinearSVC pipeline using the same experiment setup. | O2 advanced-model experiment. | Experiment completed in W5; Topic 6 integration service completed on 26 December 2026 |
 | W7 | Conduct initial evaluation and review the proposal based on feedback. | Initial model results and proposal updates. | Planned |
 | W8 | Semester break; organise code, notes, and backlog. | Updated task list if needed. | Semester break |
 | W9 | Tune permitted model settings using training/validation data and finalise evaluation setup. | Finalised experiment configuration. | Planned |
